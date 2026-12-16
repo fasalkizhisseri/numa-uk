@@ -7,8 +7,10 @@ setlocal
 set ADB=C:\platform-tools\adb.exe
 if not exist "%ADB%" (echo adb not found at %ADB%. Install platform-tools to C:\platform-tools first. & pause & exit /b 1)
 set ZIP=
-for /f "delims=" %%F in ('dir /b /o-d "%USERPROFILE%\Downloads\numa-uk-android-*.zip" 2^>nul') do if not defined ZIP set ZIP=%USERPROFILE%\Downloads\%%F
-if not defined ZIP (echo No numa-uk-android-*.zip found in Downloads. & pause & exit /b 1)
+for %%D in ("%~dp0" "%USERPROFILE%\Downloads" "C:\Mac\Home\Downloads" "%USERPROFILE%\OneDrive\Downloads") do (
+  if not defined ZIP for /f "delims=" %%F in ('dir /b /o-d "%%~D\numa-uk-android-*.zip" 2^>nul') do if not defined ZIP set "ZIP=%%~D\%%F"
+)
+if not defined ZIP (echo No numa-uk-android-*.zip found. Download it from GitHub Actions - Artifacts, or copy it into this tools folder, then run again. & pause & exit /b 1)
 echo Using %ZIP%
 set OUT=%TEMP%\numa-apk
 if exist "%OUT%" rmdir /s /q "%OUT%"

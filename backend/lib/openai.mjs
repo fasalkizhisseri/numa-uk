@@ -28,7 +28,12 @@ export class OpenAIClient {
     let j = null; try { j = await r.json(); } catch { /* ignore */ }
     if (!r.ok) {
       const msg = j && j.error && j.error.message ? String(j.error.message).slice(0, 300) : `HTTP ${r.status}`;
-      if (r.status === 429) throw new HttpError(503, 'The AI service is busy or the usage quota is reached. Please try later.');
+      if (r.status === 429) {
+        const code = j && j.error && (j.error.code || j.error.type) || '';
+        if (/insufficient_quota|billing/i.test(code + ' ' + msg)) throw new HttpError(503, 'OpenAI says the account has no usable credit for this API key (insufficient_quota). Check platform.openai.com → Billing (credit balance) and that the key belongs to the same organisation/project that has the credit.');
+        if (/tokens per min|TPM|Request too large/i.test(msg)) throw new HttpError(503, 'This textbook PDF is too big for your OpenAI account’s per-minute limit. Try a smaller PDF, or wait 1 minute and try again. OpenAI said: ' + msg);
+        throw new HttpError(503, 'OpenAI rate limit reached – wait a minute and try again. OpenAI said: ' + msg);
+      }
       if (r.status === 401) throw new HttpError(503, 'The server AI key is invalid. The administrator must update OPENAI_API_KEY.');
       throw new HttpError(502, 'AI service error: ' + msg);
     }

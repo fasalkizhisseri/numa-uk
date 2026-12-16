@@ -102,7 +102,11 @@ export class SchoolRevision {
     const bytes = fs.readFileSync(p);
     if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new HttpError(409, `The stored file for “${book.title}” is not a valid PDF.`);
     if (bytes.length > this.maxPdfMb * 1024 * 1024) throw new HttpError(413, `The PDF for “${book.title}” is larger than ${this.maxPdfMb} MB.`);
-    return { type: 'input_file', filename: safeName(book.filename || book.title), file_data: `data:application/pdf;base64,${bytes.toString('base64')}` };
+    const file = { type: 'input_file', filename: safeName(book.filename || book.title), file_data: `data:application/pdf;base64,${bytes.toString('base64')}` };
+    // "low" page images use far fewer tokens (text is still read in full); set PDF_DETAIL=auto or high to change.
+    const detail = process.env.PDF_DETAIL || 'low';
+    if (detail !== 'none') file.detail = detail;
+    return file;
   }
 
   findCached(bookId, range, n) {
@@ -135,13 +139,15 @@ export class SchoolRevision {
     if (!this.ai.configured) throw new HttpError(503, 'OpenAI API key is not configured on the cloud backend.');
     const file = this.pdfInput(book);
     const title = String(book.title).replace(/"/g, "'");
+    // Ask for a few spare questions so one weak question doesn't waste the whole (paid) paper.
+    const ask = n + Math.max(3, Math.ceil(n * 0.3));
     const prompt = `You are creating a Kerala SCERT school practice paper from the attached textbook PDF.
 Rules:
 - Use ONLY the attached PDF and ONLY the printed textbook pages ${range.start} to ${range.end} (inclusive).
 - "Printed page" means the page number printed on the book page itself, NOT the PDF viewer page index. Find the pages whose printed number is in that range.
 - Do not use outside facts. Do not invent textbook content.
 - If the printed pages ${range.start}-${range.end} cannot be located or read, return exactly {"error":"page_range_not_found","message":"<short reason>"} and nothing else.
-- Otherwise create exactly ${n} questions in English, a mix of "mcq", "true_false" and "short_answer".
+- Otherwise create exactly ${ask} questions in English, a mix of "mcq", "true_false" and "short_answer".
 - MCQ: 4 options, "answer" must be the exact text of the correct option.
 - true_false: options ["True","False"], answer "True" or "False".
 - short_answer: options [], answer a short phrase (1-6 words) taken from the textbook.
@@ -149,14 +155,16 @@ Rules:
 Return JSON only: {"book":"${title}","questions":[...]}`;
     this.onAiCall(); // daily cost cap (throws 429 when reached)
     const started = Date.now();
-    const text = await this.ai.respond({ input: [{ role: 'user', content: [file, { type: 'input_text', text: prompt }] }], json: true, maxOutputTokens: n === 20 ? 9000 : 5000, timeoutMs: this.generationTimeoutMs });
+    const text = await this.ai.respond({ input: [{ role: 'user', content: [file, { type: 'input_text', text: prompt }] }], json: true, maxOutputTokens: n === 20 ? 11000 : 6500, timeoutMs: this.generationTimeoutMs });
     const data = parseModelJson(text);
     if (data && data.error) throw new HttpError(422, data.message ? `Pages ${range.text} could not be found in this textbook: ${String(data.message).slice(0, 200)}` : `Pages ${range.text} could not be found in this textbook.`, { code: 'page_range_not_found' });
     if (!data || !Array.isArray(data.questions)) throw new HttpError(502, 'The AI answer had no questions. Please retry.');
-    if (data.questions.length !== n) throw new HttpError(502, `AI must return exactly ${n} questions but returned ${data.questions.length}. Nothing was saved; please retry.`);
-    let questions;
-    try { questions = data.questions.map((q, i) => normaliseQuestion(q, i, range)); }
-    catch (e) { throw new HttpError(502, `The AI paper failed the quality check (${e.message}). Nothing was saved; please retry.`); }
+    // Keep only questions that pass every check (answer key valid, printed page inside the range).
+    const good = [], rejected = [];
+    data.questions.forEach((q, i) => { try { good.push(normaliseQuestion(q, i, range)); } catch (e) { rejected.push(e.message); } });
+    if (good.length < n) throw new HttpError(502, `Only ${good.length} of the ${n} questions passed the quality check (${rejected.slice(0, 2).join('; ')}). Nothing was saved. Check that printed pages ${range.text} exist in this book, or try a slightly wider range.`, { rejected });
+    const questions = good.slice(0, n).map((q, i) => ({ ...q, id: `q${i + 1}` }));
+    if (rejected.length) log.info(`quiz ${book.id} ${range.text}: dropped ${rejected.length} question(s): ${rejected.join(' | ')}`);
     const record = { book: book.title, bookId: book.id, chapter: `Pages ${range.text}`, pages: range.text, count: n, language: 'English', questions, createdAt: new Date().toISOString(), paperId: 'p_' + crypto.randomBytes(6).toString('hex') };
     const bank = this.readBank(); bank.quizzes[key] = record; writeJson(this.bankFile, bank);
     log.info(`quiz generated book=${book.id} pages=${range.text} n=${n} ms=${Date.now() - started}`);

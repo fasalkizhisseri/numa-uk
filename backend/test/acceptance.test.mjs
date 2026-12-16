@@ -45,7 +45,8 @@ const fake = http.createServer((req, res) => {
       const n = Number(qm[1]), start = Number(pm[1]);
       if (start >= 900) out = JSON.stringify({ error: 'page_range_not_found', message: 'Printed pages not present in this PDF.' });
       else if (start === 77) out = JSON.stringify({ book: 'x', questions: fakeQuestions(n, start, 5) });
-      else if (start === 88) out = JSON.stringify({ book: 'x', questions: fakeQuestions(n - 1, start) });
+      else if (start === 88) out = JSON.stringify({ book: 'x', questions: fakeQuestions(Math.floor(n / 2), start) });
+      else if (start === 66) out = JSON.stringify({ book: 'x', questions: [...fakeQuestions(2, start, 9), ...fakeQuestions(n - 2, start)] });
       else out = JSON.stringify({ book: 'x', questions: fakeQuestions(n, start) });
     }
     res.setHeader('Content-Type', 'application/json');
@@ -205,11 +206,14 @@ test('AT9 bad / unfindable page ranges → clear error, nothing invented or cach
   const out = await api('/api/quiz/generate', { method: 'POST', token: child, body: { bookId: 'file-AAA111', pages: '77-80', count: 10 } });
   assert.equal(out.status, 502); assert.match(out.json.error, /outside 77-80/);
   const short = await api('/api/quiz/generate', { method: 'POST', token: child, body: { bookId: 'file-AAA111', pages: '88-90', count: 10 } });
-  assert.equal(short.status, 502); assert.match(short.json.error, /exactly 10/);
+  assert.equal(short.status, 502); assert.match(short.json.error, /Only \d+ of the 10/);
+  const mixed = await api('/api/quiz/generate', { method: 'POST', token: child, body: { bookId: 'file-AAA111', pages: '66-70', count: 10 } });
+  assert.equal(mixed.status, 200, mixed.text); assert.equal(mixed.json.questions.length, 10);
+  assert.ok(mixed.json.questions.every(q => !/ 9$/.test(q.source_note)), 'out-of-range questions dropped');
   const missing = await api('/api/quiz/generate', { method: 'POST', token: child, body: { bookId: 'file-DDD444', pages: '1-5', count: 10 } });
   assert.equal(missing.status, 409); assert.match(missing.json.error, /not in cloud storage/);
   const saved = (await api('/api/quiz/saved', { token: child })).json.quizzes.map(q => q.pages);
-  assert.ok(!saved.includes('950-960') && !saved.includes('77-80') && !saved.includes('88-90'));
+  assert.ok(!saved.includes('950-960') && !saved.includes('77-80') && !saved.includes('88-90') && saved.includes('66-70'));
 });
 
 test('parent upload stores PDF on the persistent volume, rejects non-PDF', async () => {
