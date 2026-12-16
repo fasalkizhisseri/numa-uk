@@ -18,7 +18,7 @@
     if (give) A().addStars(give);
     return give;
   }
-  function back(to) { return '<button class="btn secondary smallbtn" onclick="NumaApp.go(\'' + (to || 'games') + '\')">← ' + L('Back', 'തിരികെ') + '</button>'; }
+  function back(to) { return '<button class="btn secondary smallbtn" onclick="NumaApp.go(\'' + (to === undefined ? 'games' : to) + '\')">← ' + L('Back', 'തിരികെ') + '</button>'; }
   function stop() { if (state.timer) { clearInterval(state.timer); state.timer = null; } if (state.breath) { clearTimeout(state.breath); state.breath = null; } }
   var state = {};
 
@@ -84,7 +84,7 @@
     var w = state.list[state.i];
     return h + '<span class="tag">' + (state.i + 1) + ' / ' + state.list.length + '</span><div class="bigq" style="letter-spacing:6px">' + esc(state.cur.toUpperCase()) + '</div><p class="muted small">' + L('Hint (Malayalam): ', 'സൂചന: ') + esc(w[1]) + '</p><div class="field"><input id="scrAns" autocomplete="off" autocapitalize="none" onkeydown="if(event.key===\'Enter\')NumaGames.scrambleCheck()"></div><div class="btnrow"><button class="btn" onclick="NumaGames.scrambleCheck()">' + L('Check', 'പരിശോധിക്കുക') + '</button><button class="btn secondary" onclick="NumaGames.scrambleSkip()">' + L('Show & skip', 'ഉത്തരം കാണിക്കൂ') + '</button></div><p id="scrMsg" class="small"></p></div>';
   }
-  function scrambleNext() { state.i++; if (state.i < state.list.length) state.cur = scrambled(state.list[state.i][0]); else state.got = award(Math.min(5, Math.ceil(state.score / 2)), 'scramble'); A().render(); setTimeout(function () { var i = document.getElementById('scrAns'); if (i) i.focus(); }, 50); }
+  function scrambleNext() { if (state.game !== 'scramble' || !state.list) return; state.i++; if (state.i < state.list.length) state.cur = scrambled(state.list[state.i][0]); else state.got = award(Math.min(5, Math.ceil(state.score / 2)), 'scramble'); A().render(); setTimeout(function () { var i = document.getElementById('scrAns'); if (i) i.focus(); }, 50); }
   function scrambleCheck() { var v = String((document.getElementById('scrAns') || {}).value || '').trim().toLowerCase(); if (v === state.list[state.i][0]) { state.score++; scrambleNext(); } else { var m = document.getElementById('scrMsg'); if (m) m.textContent = L('Not yet — try again!', 'ഇനിയും ശ്രമിക്കൂ!'); } }
   function scrambleSkip() { var m = document.getElementById('scrMsg'); if (m) m.textContent = '→ ' + state.list[state.i][0]; setTimeout(scrambleNext, 1100); }
 

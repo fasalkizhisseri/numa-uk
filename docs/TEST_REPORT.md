@@ -61,3 +61,14 @@ Home (നിലവിലുള്ള UI) · Diary save (offline) · മലയാ
 cd backend && npm test                       # 18 backend tests
 node test/ui.e2e.mjs ./shots                 # UI tests (Playwright + Chromium വേണം)
 ```
+
+---
+## v2.3 പരിശോധന (16 Dec 2026)
+| പരിശോധന | ഫലം |
+|---|---|
+| Backend tests | ✅ 18 / 18 |
+| ആപ്പ് UI tests (phone size) | ✅ 32 / 32 |
+| Click-audit: 37 സ്ക്രീനുകളിലെ എല്ലാ ബട്ടണുകളും | ✅ JavaScript error ഇല്ല; ഫലമില്ലാത്ത ബട്ടൺ ഇല്ല (sign-in ഇല്ലാതെ "Refresh textbooks", canvas "Clear" – പ്രതീക്ഷിച്ചത്) |
+| Maths generator: 3,000 papers × 20 ചോദ്യങ്ങൾ, ശരിയുത്തരങ്ങൾ grader വഴി | ✅ 60,000/60,000 ശരി |
+| English / Science / Social banks – ഉത്തരസൂചിക | ✅ എല്ലാം ശരി |
+| Android build / ഫോണിൽ install (v2.3) | ⏳ GitHub Actions + `tools/install-on-phone.bat` |

@@ -3,4 +3,6 @@
     <string name="app_name">NUMA UK</string>
     <string name="saved_ok">Saved ✓</string>
     <string name="saved_fail">Could not save the file.</string>
+    <string name="tts_missing">Read-aloud is not available. Install or enable "Speech Services by Google" in Settings.</string>
+    <string name="tts_no_malayalam">Malayalam voice is not installed, reading in English. Add it in Settings → Text-to-speech.</string>
 </resources>

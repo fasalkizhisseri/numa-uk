@@ -3,4 +3,6 @@
     <string name="app_name">NUMA UK</string>
     <string name="saved_ok">സേവ് ചെയ്തു ✓</string>
     <string name="saved_fail">ഫയൽ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</string>
+    <string name="tts_missing">വായിച്ചുകേൾപ്പിക്കൽ ലഭ്യമല്ല. Settings-ൽ "Speech Services by Google" install / enable ചെയ്യൂ.</string>
+    <string name="tts_no_malayalam">മലയാളം ശബ്ദം install ചെയ്തിട്ടില്ല; ഇംഗ്ലീഷിൽ വായിക്കുന്നു. Settings → Text-to-speech-ൽ ചേർക്കാം.</string>
 </resources>

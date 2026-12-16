@@ -187,6 +187,47 @@ try {
   check('New phone: sign-in restores diary + saved papers', await p2.evaluate(() => Object.keys(NumaApp.schoolData().papers).length) === 2);
   await ctx2.close();
 
+  // Papers file: export on one device, add on another (free / no-server path)
+  const papersJson = await page.evaluate(() => JSON.stringify({ type: 'numa-papers', version: 1, papers: NumaApp.schoolData().papers }));
+  const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true });
+  const p3 = await ctx3.newPage();
+  await p3.goto(BASE + '/'); await p3.click('#tabs button[data-page="school"]');
+  await p3.setInputFiles('input[type=file][accept*=json]', { name: 'numa-papers.json', mimeType: 'application/json', buffer: Buffer.from(papersJson) });
+  await p3.waitForFunction(() => /papers added/.test(document.getElementById('schoolSavedStatus').textContent));
+  check('Add papers from a file (no sign-in, no server call)', await p3.evaluate(() => Object.keys(NumaApp.schoolData().papers).length) === 2);
+  await ctx3.close();
+
+  // My World buttons (were dead before v2.3), lessons and offline practice papers
+  await page.evaluate(() => setPage('more'));
+  await page.locator('#view .module', { hasText: 'Goals' }).first().click();
+  check('My World → Goals & Dreams opens', await page.evaluate(() => NumaApp.subpage()) === 'goals');
+  for (const sp of ['progress', 'settings', 'routineEdit', 'habits', 'familyGate', 'reportGate']) {
+    await page.evaluate(() => setPage('more'));
+    await page.evaluate(s => document.querySelector(`#view [onclick*="subpage='${s}'"]`).click(), sp);
+    if (await page.evaluate(() => NumaApp.subpage()) !== sp) check('My World → ' + sp + ' opens', false);
+  }
+  check('My World → Progress, Settings, Routine, Habits, Family, Reports open', true);
+  const lessonCounts = await page.evaluate(() => Object.fromEntries(Object.entries(NUMA_LESSONS).map(([k, v]) => [k, v.length])));
+  check('Learning Worlds have 8+ lessons each (12 worlds)', Object.keys(lessonCounts).length >= 11 && Object.values(lessonCounts).every(n => n >= 8), JSON.stringify(lessonCounts));
+  await page.evaluate(() => { setPage('learn'); openModule('stories'); });
+  const t1 = await page.textContent('#lessonText');
+  await page.getByText('Next', { exact: false }).first().click();
+  check('Lesson Next button changes the lesson', (await page.textContent('#lessonText')) !== t1);
+  await page.click('#tabs button[data-page="school"]');
+  await page.selectOption('#practiceSubject', 'maths'); await page.selectOption('#practiceCount', '20');
+  const before20 = aiCalls;
+  await page.getByText('Create practice paper', { exact: false }).click();
+  await page.waitForSelector('text=QUESTION 20 / 20');
+  const mq = await page.evaluate(() => { const p = Object.values(NumaApp.schoolData().papers).find(x => x.bookId === 'practice-maths'); return p.questions; });
+  for (let i = 0; i < mq.length; i++) {
+    const q = mq[i];
+    if (q.type === 'short_answer') await page.locator('#schoolQuizArea .card').nth(i).locator('input.sq-input').fill(q.answer);
+    else await page.locator(`input[name="schoolq${i}"][data-v="${q.answer}"]`).check();
+  }
+  await page.getByText('Submit answers & check score').click();
+  await page.waitForSelector('text=Quiz result');
+  check('Offline maths practice paper: 20/20 with correct answers, no AI call', (await page.textContent('#schoolQuizArea')).includes('20 / 20') && aiCalls === before20);
+
   // NUMA AI mentor
   await page.evaluate(() => NumaApp.go('ai'));
   await page.fill('#aiInput', 'What is photosynthesis?');

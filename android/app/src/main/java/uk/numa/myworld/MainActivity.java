@@ -1,16 +1,20 @@
 package uk.numa.myworld;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +23,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
@@ -37,6 +42,7 @@ import androidx.webkit.WebViewFeature;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * NUMA UK – My World Teen Edition.
@@ -53,6 +59,9 @@ public class MainActivity extends ComponentActivity {
     private byte[] pendingSave;
     private ActivityResultLauncher<Intent> fileChooser;
     private ActivityResultLauncher<Intent> createDocument;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private String pendingSpeech, pendingLang;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -158,6 +167,41 @@ public class MainActivity extends ComponentActivity {
                 return true;
             }
 
+            // App-styled dialogs instead of "The page at https://appassets... says:"
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.app_name).setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.app_name).setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
+                        .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                final EditText input = new EditText(MainActivity.this);
+                if (defaultValue != null) input.setText(defaultValue);
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.app_name).setMessage(message).setView(input)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm(input.getText().toString()))
+                        .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
             @Override
             public boolean onConsoleMessage(ConsoleMessage m) {
                 if (BuildConfig.DEBUG) Log.i("NumaWeb", m.messageLevel() + " " + m.message() + " @" + m.lineNumber());
@@ -204,10 +248,51 @@ public class MainActivity extends ComponentActivity {
         });
     }
 
+    /** Read text aloud with the phone's own text-to-speech engine (Web Speech is not available in WebView). */
+    private void speakNow(String text, String lang) {
+        runOnUiThread(() -> {
+            if (tts == null) {
+                pendingSpeech = text; pendingLang = lang;
+                tts = new TextToSpeech(this, status -> {
+                    ttsReady = status == TextToSpeech.SUCCESS;
+                    if (!ttsReady) { Toast.makeText(this, R.string.tts_missing, Toast.LENGTH_LONG).show(); return; }
+                    if (pendingSpeech != null) { speakNow(pendingSpeech, pendingLang); pendingSpeech = null; }
+                });
+                return;
+            }
+            if (!ttsReady) { pendingSpeech = text; pendingLang = lang; return; }
+            Locale want = Locale.forLanguageTag(lang == null || lang.isEmpty() ? "en-IN" : lang);
+            int ok = tts.setLanguage(want);
+            if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) {
+                if ("ml".equals(want.getLanguage())) Toast.makeText(this, R.string.tts_no_malayalam, Toast.LENGTH_LONG).show();
+                tts.setLanguage(new Locale("en", "IN"));
+            }
+            tts.stop();
+            int max = Math.min(3500, TextToSpeech.getMaxSpeechInputLength() - 100);
+            String rest = text;
+            int n = 0;
+            while (!rest.isEmpty()) {
+                int cut = rest.length() <= max ? rest.length() : Math.max(rest.lastIndexOf(". ", max), rest.lastIndexOf(' ', max));
+                if (cut <= 0) cut = Math.min(max, rest.length());
+                tts.speak(rest.substring(0, cut), n == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "numa-" + (n++));
+                rest = rest.substring(cut).trim();
+            }
+        });
+    }
+
     /** Small, read-mostly bridge used by numa-cloud.js and numa-games.js. */
     private class Bridge {
         @JavascriptInterface public String getApiBase() { return BuildConfig.NUMA_API_BASE; }
         @JavascriptInterface public String getAppVersion() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
+        public void speak(String text, String lang) {
+            if (text == null || text.trim().isEmpty() || text.length() > 50_000) return;
+            speakNow(text, lang);
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
 
         @JavascriptInterface
         public void saveFile(String name, String mime, String text) {
@@ -234,13 +319,14 @@ public class MainActivity extends ComponentActivity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() { super.onPause(); web.onPause(); if (tts != null) tts.stop(); }
 
     @Override
     protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override
     protected void onDestroy() {
+        if (tts != null) { tts.shutdown(); tts = null; }
         if (web != null) { web.setVisibility(View.GONE); web.destroy(); }
         super.onDestroy();
     }

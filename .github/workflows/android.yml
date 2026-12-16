@@ -102,8 +102,8 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            APK=$(find out -name "*debug*.apk" | head -1); echo "Installing $APK"
-            adb install -r "$APK"
+            find out -name "*debug*.apk"
+            adb install -r "$(find out -name '*debug*.apk' | head -1)"
             adb logcat -c
             adb shell am start -W -n uk.numa.myworld.debug/uk.numa.myworld.MainActivity
             sleep 20
