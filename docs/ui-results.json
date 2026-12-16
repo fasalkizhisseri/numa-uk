@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Home screen renders (existing UI kept)",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Diary entry saved on device",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Malayalam language switch",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "School Revision asks to sign in when signed out",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Secure sign-in works",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "First cloud backup created after sign-in",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "10 questions generated",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Status shows \"Newly generated\"",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Grading: 10/10 shown",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Grading made no AI call",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Graded on the server",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Same request reuses saved paper (no AI call)",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "20-question paper generated separately",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Offline badge visible",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Offline grading on the phone",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Games World hub (offline)",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Maths Sprint counts correct answers",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Word Scramble opens",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Breathing exercise runs",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Drawing pad draws",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Rewards page with badges",
+    "ok": true,
+    "info": "2 badges earned"
+  },
+  {
+    "name": "Back button: sub-page → My World",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "Cloud backup contains diary and saved papers",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "New phone: sign-in restores diary + saved papers",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "NUMA AI chat answers through the server",
+    "ok": true,
+    "info": ""
+  },
+  {
+    "name": "No JavaScript errors",
+    "ok": true,
+    "info": ""
+  }
+]

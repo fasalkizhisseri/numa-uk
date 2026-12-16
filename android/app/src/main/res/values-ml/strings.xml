@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NUMA UK</string>
+    <string name="saved_ok">സേവ് ചെയ്തു ✓</string>
+    <string name="saved_fail">ഫയൽ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല.</string>
+</resources>

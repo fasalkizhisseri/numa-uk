@@ -1,0 +1,21 @@
+ok 1 - migration: dry run writes nothing, apply keeps every book, finds duplicates and missing PDFs
+ok 2 - AT1 app opens: existing UI is served
+ok 3 - AT2 /api/health OK and reveals no secret
+ok 4 - security: sign-in required, wrong password rejected, child cannot upload
+ok 5 - AT3 /api/books returns all migrated textbooks
+ok 6 - AT4 page 10-20 + 10 questions → exactly 10 (new generation)
+ok 7 - AT5 same request again → cached:true, no OpenAI call
+ok 8 - AT6 same pages + 20 questions → exactly 20, separate cache key
+ok 9 - legacy saved paper from the old server (en dash key) is reused with no API call
+ok 10 - AT7 grading is local: no OpenAI call, uses stored answer key
+ok 11 - duplicate simultaneous requests share ONE AI call
+ok 12 - AT9 bad / unfindable page ranges → clear error, nothing invented or cached
+ok 13 - parent upload stores PDF on the persistent volume, rejects non-PDF
+ok 14 - NUMA AI chat works through the server, moderation blocks unsafe input
+ok 15 - cloud backup: save, conflict detection, snapshots, restore
+ok 16 - AT8 restart/redeploy: books, saved papers, accounts and backups persist
+ok 17 - AT10 API key never appears in app files, responses or logs
+ok 18 - shared grader: backend and app copies are identical; grading rules
+# pass 18
+# fail 0
+# duration_ms 1472.333162

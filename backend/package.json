@@ -1,0 +1,16 @@
+{
+  "name": "numa-uk-cloud-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NUMA UK – My World Teen Edition cloud backend (no third-party runtime dependencies)",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "users": "node scripts/users.mjs",
+    "migrate:books": "node scripts/migrate-books.mjs",
+    "backup": "node scripts/backup-data.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

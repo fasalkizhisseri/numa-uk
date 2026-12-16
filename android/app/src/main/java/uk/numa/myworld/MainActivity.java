@@ -1,0 +1,247 @@
+package uk.numa.myworld;
+
+import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
+import android.view.View;
+import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.SystemBarStyle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewFeature;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * NUMA UK – My World Teen Edition.
+ * Hosts the existing NUMA UI (bundled in assets/www, works offline) in a locked-down WebView.
+ * The page is served from https://appassets.androidplatform.net so it gets a secure origin,
+ * persistent localStorage and can call the NUMA cloud backend over HTTPS.
+ */
+public class MainActivity extends ComponentActivity {
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://" + APP_HOST + "/assets/www/index.html";
+
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private byte[] pendingSave;
+    private ActivityResultLauncher<Intent> fileChooser;
+    private ActivityResultLauncher<Intent> createDocument;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#0d1422"));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#0d1422"));
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        // Keep content clear of the status bar, navigation bar and keyboard.
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        registerLaunchers();
+        configureWebView();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                web.evaluateJavascript("(window.numaBack && window.numaBack()) ? '1' : '0'", value -> {
+                    if (!"\"1\"".equals(value)) {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                        setEnabled(true);
+                    }
+                });
+            }
+        });
+
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            web.loadUrl(START_URL);
+        }
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void configureWebView() {
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);          // localStorage = offline diary, progress, saved papers
+        s.setAllowFileAccess(false);           // no file:// access
+        s.setAllowContentAccess(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSupportMultipleWindows(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setTextZoom(100);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
+            WebSettingsCompat.setSafeBrowsingEnabled(s, true);
+        }
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .setDomain(APP_HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (APP_HOST.equals(u.getHost())) return false;
+                // Any other link (e.g. a help website) opens in the phone's browser, never inside the app.
+                if ("https".equals(u.getScheme()) || "tel".equals(u.getScheme()) || "mailto".equals(u.getScheme())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // The web engine crashed or was killed for memory: rebuild the screen instead of closing.
+                recreate();
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                try {
+                    Intent i = params.createIntent();
+                    i.setType("*/*");
+                    fileChooser.launch(i);
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                if (BuildConfig.DEBUG) Log.i("NumaWeb", m.messageLevel() + " " + m.message() + " @" + m.lineNumber());
+                return true;
+            }
+        });
+
+        web.addJavascriptInterface(new Bridge(), "NumaAndroid");
+    }
+
+    private void registerLaunchers() {
+        fileChooser = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData()));
+                fileCallback = null;
+            }
+        });
+        createDocument = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            Uri uri = result.getData() != null ? result.getData().getData() : null;
+            if (result.getResultCode() != RESULT_OK || uri == null || pendingSave == null) { pendingSave = null; return; }
+            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) throw new IllegalStateException("no stream");
+                out.write(pendingSave);
+                Toast.makeText(this, R.string.saved_ok, Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, R.string.saved_fail, Toast.LENGTH_LONG).show();
+            } finally {
+                pendingSave = null;
+            }
+        });
+    }
+
+    private void askWhereToSave(String name, String mime, byte[] bytes) {
+        runOnUiThread(() -> {
+            pendingSave = bytes;
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime.split(";")[0]);
+            i.putExtra(Intent.EXTRA_TITLE, name);
+            try { createDocument.launch(i); } catch (ActivityNotFoundException e) {
+                pendingSave = null;
+                Toast.makeText(this, R.string.saved_fail, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Small, read-mostly bridge used by numa-cloud.js and numa-games.js. */
+    private class Bridge {
+        @JavascriptInterface public String getApiBase() { return BuildConfig.NUMA_API_BASE; }
+        @JavascriptInterface public String getAppVersion() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
+        public void saveFile(String name, String mime, String text) {
+            if (text == null || text.length() > 20_000_000) return;
+            askWhereToSave(safe(name), mime, text.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface
+        public void saveImage(String name, String base64Png) {
+            if (base64Png == null || base64Png.length() > 30_000_000) return;
+            try { askWhereToSave(safe(name), "image/png", Base64.decode(base64Png, Base64.DEFAULT)); } catch (IllegalArgumentException ignored) { }
+        }
+
+        private String safe(String n) {
+            String s = n == null ? "numa-file" : n.replaceAll("[^A-Za-z0-9._ -]", "_");
+            return s.length() > 80 ? s.substring(0, 80) : s;
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        web.saveState(outState);
+    }
+
+    @Override
+    protected void onPause() { super.onPause(); web.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); web.onResume(); }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) { web.setVisibility(View.GONE); web.destroy(); }
+        super.onDestroy();
+    }
+}

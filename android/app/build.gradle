@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Server address compiled into the app. The OpenAI key is NEVER part of the app.
+def apiBase = (project.findProperty('NUMA_API_BASE') ?: System.getenv('NUMA_API_BASE') ?: 'https://YOUR-NUMA-SERVER.example.com').toString().replaceAll('/+$', '')
+def versionCodeProp = (project.findProperty('VERSION_CODE') ?: System.getenv('VERSION_CODE') ?: '1').toString().toInteger()
+def versionNameProp = (project.findProperty('VERSION_NAME') ?: '2.0.0').toString()
+
+// Release signing comes only from environment variables / CI secrets, never from files in git.
+def ksFile = System.getenv('NUMA_KEYSTORE_FILE')
+def hasReleaseKey = ksFile && file(ksFile).exists()
+
+android {
+    namespace 'uk.numa.myworld'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'uk.numa.myworld'
+        minSdk 24          // Android 7.0+
+        targetSdk 36       // required by Google Play from 31 Aug 2026
+        versionCode versionCodeProp
+        versionName versionNameProp
+        buildConfigField 'String', 'NUMA_API_BASE', "\"${apiBase}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(ksFile)
+                storePassword System.getenv('NUMA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('NUMA_KEY_ALIAS')
+                keyPassword System.getenv('NUMA_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseKey) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { abortOnError false }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+// Copy the app UI (frontend/www) into the APK so it works offline.
+def wwwSrc = file("${rootDir}/../frontend/www")
+tasks.register('copyWebAssets', Sync) {
+    from wwwSrc
+    into "${projectDir}/src/main/assets/www"
+    exclude 'sw.js'
+    doFirst {
+        if (!wwwSrc.exists()) throw new GradleException("frontend/www not found at ${wwwSrc}")
+        fileTree(wwwSrc).matching { include '**/*.js', '**/*.html' }.each { f ->
+            if (f.text =~ /sk-(proj-)?[A-Za-z0-9_\-]{20,}/) throw new GradleException("Refusing to build: something that looks like an OpenAI key is in ${f}")
+        }
+    }
+}
+preBuild.dependsOn 'copyWebAssets'
+
+// Release builds must point at a real HTTPS server.
+tasks.configureEach { t ->
+    if (t.name == 'preReleaseBuild') {
+        t.doFirst {
+            if (!apiBase.startsWith('https://') || apiBase.contains('YOUR-NUMA-SERVER')) {
+                throw new GradleException("Set NUMA_API_BASE to your deployed HTTPS backend (current: ${apiBase})")
+            }
+        }
+    }
+}

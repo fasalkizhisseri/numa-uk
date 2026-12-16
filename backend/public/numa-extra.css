@@ -1,0 +1,23 @@
+/* NUMA UK – styles for the added modules. Uses the existing design tokens. */
+#numaToast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(92vw,520px);background:#1b2940;color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:11px 16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:14px}
+#numaToast.show{opacity:1;transform:translate(-50%,0)}
+.netbadge{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;font-size:11px;padding:4px 9px;border-radius:20px;background:#3a2a2a;border:1px solid var(--red);color:#ffd9da;display:none}
+body.offline .netbadge{display:block}
+.bigq{font:600 34px/1.2 Georgia,serif;text-align:center;margin:18px 0;color:var(--gold2)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff40;padding:0}
+.drawpad{width:100%;border-radius:14px;border:1px solid var(--line);touch-action:none;display:block;margin:10px 0;background:#151f31}
+.breath{width:150px;height:150px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,#75c9a1aa,#89aee833);border:2px solid #75c9a1;transform:scale(.55);transition:transform 4s ease-in-out}
+.breath.grow,.breath.hold{transform:scale(1)}
+.breath.shrink,.breath.rest{transform:scale(.55)}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;opacity:.55}
+.badge.on{opacity:1;border-color:#8e784b;background:linear-gradient(145deg,#2b3040,#182438)}
+.badge span{font-size:28px;display:block}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.sq-input{width:100%;margin-top:8px}
+.result-row{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0}
+.result-row.ok{border-color:var(--green)}.result-row.no{border-color:var(--red)}.result-row.part{border-color:var(--gold)}
+.paper{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:380px){.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.bigq{font-size:28px}}

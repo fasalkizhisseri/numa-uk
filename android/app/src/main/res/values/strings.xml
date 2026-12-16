@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NUMA UK</string>
+    <string name="saved_ok">Saved ✓</string>
+    <string name="saved_fail">Could not save the file.</string>
+</resources>
