@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { readJson, writeJson, HttpError, sha256, log } from './util.mjs';
 
@@ -14,9 +15,25 @@ export function safeName(n) {
   return b.toLowerCase().endsWith('.pdf') ? b : b + '.pdf';
 }
 export function publicBook(b) {
-  return { id: b.id, title: b.title || b.filename || 'Textbook', filename: b.filename || '', uploadedAt: b.uploadedAt || null, ...(b.duplicateOf ? { duplicateOf: b.duplicateOf } : {}) };
+  return { id: b.id, title: b.title || b.filename || 'Textbook', filename: b.filename || '', uploadedAt: b.uploadedAt || null, ...(b.pageCount ? { pageCount: b.pageCount } : {}), ...(b.duplicateOf ? { duplicateOf: b.duplicateOf } : {}) };
 }
 // Same key format as the original server so an existing saved-question-bank.json keeps working.
+// Number of pages in a PDF (no library): reads the page tree, also inside compressed object streams.
+export function pdfPageCount(buf) {
+  const raw = buf.toString('latin1'); const texts = [raw];
+  const re = /\/Type\s*\/ObjStm[\s\S]{0,400}?stream\r?\n/g; let m;
+  while ((m = re.exec(raw))) {
+    const start = m.index + m[0].length, end = raw.indexOf('endstream', start);
+    if (end < 0) continue;
+    try { texts.push(zlib.inflateSync(buf.subarray(start, end)).toString('latin1')); } catch { /* skip */ }
+  }
+  let maxCount = 0, leaves = 0;
+  for (const t of texts) {
+    for (const c of t.matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)|\/Count\s+(\d+)[^>]*?\/Type\s*\/Pages\b/g)) maxCount = Math.max(maxCount, Number(c[1] || c[2]));
+    leaves += (t.match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length;
+  }
+  return maxCount || leaves;
+}
 export function quizKey(bookId, pages, count, language = 'English') {
   return [bookId, String(pages).replace(/\s/g, ''), count, language].join('::');
 }
@@ -29,6 +46,19 @@ export function parseRange(raw, maxSpan) {
   if (b - a + 1 > maxSpan) throw new HttpError(400, `Please choose at most ${maxSpan} pages at a time.`);
   return { start: a, end: b, text: `${a}-${b}`, legacyText: s.replace(/\s/g, '') };
 }
+
+export const ALLOWED_COUNTS = [10, 20, 30, 50];
+const STOP = new Set('the and for are was were which what who whom whose this that with from into what when where why how does did has have had its their there than then them they you your our not but can will would should could about between under over also only very more most less such each other any all some one two three four five true false following given statement'.split(' '));
+function sigWords(q) { return new Set(Grader.normalize(q).split(' ').filter(w => /^\d+$/.test(w) || (w.length > 2 && !STOP.has(w)))); }
+// Two questions count as the same if their text matches, or (for longer questions) they share most of their key words.
+export function similarQuestion(a, b) {
+  if (Grader.normalize(a) === Grader.normalize(b)) return true;
+  const x = sigWords(a), y = sigWords(b);
+  if (x.size < 4 || y.size < 4) return false;
+  let both = 0; for (const w of x) if (y.has(w)) both++;
+  return both / (x.size + y.size - both) >= 0.7;
+}
+function rangeOf(pages) { const m = String(pages || '').match(/(\d+)\D+(\d+)/); return m ? [Number(m[1]), Number(m[2])] : null; }
 
 function parseModelJson(s) {
   const t = String(s || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
@@ -60,8 +90,10 @@ export function normaliseQuestion(q, i, range) {
   const pagesCited = (source_note.match(/\d{1,4}/g) || []).map(Number);
   if (!pagesCited.length) throw new Error(`question ${i + 1}: no printed page in source_note`);
   if (!pagesCited.some(p => p >= range.start && p <= range.end)) throw new Error(`question ${i + 1} cites page ${pagesCited.join(',')} outside ${range.text}`);
-  return { id: q.id ? String(q.id) : `q${i + 1}`, type, question, options, answer: String(answer), explanation: String(q.explanation || '').trim(), chapter: String(q.chapter || '').trim(), source_note };
+  return { id: q.id ? String(q.id) : `q${i + 1}`, type, question, options, answer: String(answer), explanation: String(q.explanation || '').trim(), chapter: String(q.chapter || '').trim(), source_note,
+    ...(isImportant(q.important) ? { important: true, why_important: String(q.why_important || '').trim().slice(0, 140) } : {}) };
 }
+function isImportant(v) { return v === true || /^(true|yes|high)$/i.test(String(v || '').trim()); }
 
 export class SchoolRevision {
   constructor({ dataDir, ai, maxPdfMb, maxPageSpan, generationTimeoutMs, onAiCall }) {
@@ -75,7 +107,16 @@ export class SchoolRevision {
   }
   readIndex() { const x = readJson(this.indexFile, { books: [] }); return x && Array.isArray(x.books) ? x : { books: [] }; }
   readBank() { const x = readJson(this.bankFile, { quizzes: {} }); return x && x.quizzes ? x : { quizzes: {} }; }
-  listBooks() { return this.readIndex().books.filter(b => !b.hidden).map(publicBook); }
+  listBooks() {
+    // Count each PDF's pages once and remember it in the index.
+    const idx = this.readIndex(); let changed = false;
+    for (const b of idx.books) {
+      if (b.hidden || b.pageCount !== undefined || !b.storagePath) continue;
+      try { b.pageCount = pdfPageCount(fs.readFileSync(path.join(this.dataDir, b.storagePath))) || 0; changed = true; } catch { /* PDF missing */ }
+    }
+    if (changed) writeJson(this.indexFile, idx);
+    return idx.books.filter(b => !b.hidden).map(publicBook);
+  }
 
   pdfPath(book) {
     const c = [];
@@ -118,54 +159,98 @@ export class SchoolRevision {
     return null;
   }
 
-  async generate({ bookId, pages, count }) {
+  // Questions already saved for this book on pages that overlap the range (all sets).
+  existingQuestions(bookId, range) {
+    const out = [];
+    for (const q of Object.values(this.readBank().quizzes)) {
+      const r = rangeOf(q.pages);
+      if (q.bookId !== bookId || !r || r[1] < range.start || r[0] > range.end) continue;
+      for (const x of q.questions || []) if (x && x.question) out.push(String(x.question));
+    }
+    return out;
+  }
+
+  async generate({ bookId, pages, count, newSet }) {
     if (!bookId) throw new HttpError(400, 'Select a subject/textbook.');
     const range = parseRange(pages, this.maxPageSpan);
     const n = Number(count);
-    if (![10, 20].includes(n)) throw new HttpError(400, 'Question count must be 10 or 20.');
+    if (!ALLOWED_COUNTS.includes(n)) throw new HttpError(400, 'Question count must be ' + ALLOWED_COUNTS.join(', ') + '.');
     const book = this.readIndex().books.find(b => b.id === bookId);
     if (!book) throw new HttpError(404, 'Subject not found in the existing textbook list.');
-    const hit = this.findCached(bookId, range, n);
-    if (hit) return { cached: true, key: hit.key, ...hit.record };
-    const key = quizKey(bookId, range.text, n);
+    let key = quizKey(bookId, range.text, n), set = 1;
+    if (newSet) {
+      // "New set": another paper for the same pages, keyed ...::set2, ...::set3
+      const bank = this.readBank();
+      if (bank.quizzes[key] || this.findCached(bookId, range, n)) { set = 2; while (bank.quizzes[`${key}::set${set}`]) set++; key = `${key}::set${set}`; }
+    } else {
+      const hit = this.findCached(bookId, range, n);
+      if (hit) return { cached: true, key: hit.key, ...hit.record };
+    }
     // Duplicate simultaneous request protection: share one in-flight generation per key.
     if (this.inflight.has(key)) { const r = await this.inflight.get(key); return { ...r, cached: true, joined: true }; }
-    const p = this._generate(book, range, n, key);
+    const p = this._generate(book, range, n, key, set);
     this.inflight.set(key, p);
     try { return await p; } finally { this.inflight.delete(key); }
   }
 
-  async _generate(book, range, n, key) {
+  async _generate(book, range, n, key, set = 1) {
     if (!this.ai.configured) throw new HttpError(503, 'OpenAI API key is not configured on the cloud backend.');
     const file = this.pdfInput(book);
     const title = String(book.title).replace(/"/g, "'");
-    // Ask for a few spare questions so one weak question doesn't waste the whole (paid) paper.
-    const ask = n + Math.max(3, Math.ceil(n * 0.3));
-    const prompt = `You are creating a Kerala SCERT school practice paper from the attached textbook PDF.
-Rules:
-- Use ONLY the attached PDF and ONLY the printed textbook pages ${range.start} to ${range.end} (inclusive).
-- "Printed page" means the page number printed on the book page itself, NOT the PDF viewer page index. Find the pages whose printed number is in that range.
-- Do not use outside facts. Do not invent textbook content.
-- If the printed pages ${range.start}-${range.end} cannot be located or read, return exactly {"error":"page_range_not_found","message":"<short reason>"} and nothing else.
-- Otherwise create exactly ${ask} questions in English, a mix of "mcq", "true_false" and "short_answer".
+    const pageRules = `- Use ONLY the attached PDF and ONLY the printed textbook pages ${range.start} to ${range.end} (inclusive).
+- IMPORTANT: "printed page" is the number printed in the header/footer of the book page. It is NOT the PDF page position. The PDF starts with a cover, title and preface pages, so printed page ${range.start} is usually several PDF pages later than PDF page ${range.start}. First locate the pages whose printed number is between ${range.start} and ${range.end}; use content from those pages only.
+- Never write a question from a page whose printed number is below ${range.start} or above ${range.end}. The source_note must give that printed page number (e.g. "Printed page ${range.start + 2}").
+- Do not use outside facts. Do not invent textbook content.`;
+    const format = `- Mix "mcq", "true_false" and "short_answer".
 - MCQ: 4 options, "answer" must be the exact text of the correct option.
 - true_false: options ["True","False"], answer "True" or "False".
 - short_answer: options [], answer a short phrase (1-6 words) taken from the textbook.
-- Every question: id, type, question, options, answer, explanation (1-2 sentences), chapter (lesson heading as printed), source_note (e.g. "Printed page 14").
-Return JSON only: {"book":"${title}","questions":[...]}`;
-    this.onAiCall(); // daily cost cap (throws 429 when reached)
+- Every question: id, type, question, options, answer, explanation (1-2 sentences), chapter (lesson heading as printed), source_note (e.g. "Printed page ${range.start}"), important (true/false), why_important.
+- Prefer questions on the key ideas of these pages. Set "important": true only for questions on what the textbook itself stresses: definitions, key terms, headings' main ideas, highlighted/boxed facts, tables, diagrams' labels, summaries and the end-of-lesson exercises (e.g. "Let us assess"). Usually about a third to a half of the questions. For those, "why_important" says why in under 12 words (e.g. "Definition given in a box on page ${range.start}"); otherwise "important": false and "why_important": "".`;
     const started = Date.now();
-    const text = await this.ai.respond({ input: [{ role: 'user', content: [file, { type: 'input_text', text: prompt }] }], json: true, maxOutputTokens: n === 20 ? 11000 : 6500, timeoutMs: this.generationTimeoutMs });
-    const data = parseModelJson(text);
-    if (data && data.error) throw new HttpError(422, data.message ? `Pages ${range.text} could not be found in this textbook: ${String(data.message).slice(0, 200)}` : `Pages ${range.text} could not be found in this textbook.`, { code: 'page_range_not_found' });
-    if (!data || !Array.isArray(data.questions)) throw new HttpError(502, 'The AI answer had no questions. Please retry.');
-    // Keep only questions that pass every check (answer key valid, printed page inside the range).
-    const good = [], rejected = [];
-    data.questions.forEach((q, i) => { try { good.push(normaliseQuestion(q, i, range)); } catch (e) { rejected.push(e.message); } });
-    if (good.length < n) throw new HttpError(502, `Only ${good.length} of the ${n} questions passed the quality check (${rejected.slice(0, 2).join('; ')}). Nothing was saved. Check that printed pages ${range.text} exist in this book, or try a slightly wider range.`, { rejected });
-    const questions = good.slice(0, n).map((q, i) => ({ ...q, id: `q${i + 1}` }));
-    if (rejected.length) log.info(`quiz ${book.id} ${range.text}: dropped ${rejected.length} question(s): ${rejected.join(' | ')}`);
-    const record = { book: book.title, bookId: book.id, chapter: `Pages ${range.text}`, pages: range.text, count: n, language: 'English', questions, createdAt: new Date().toISOString(), paperId: 'p_' + crypto.randomBytes(6).toString('hex') };
+    // Never repeat questions already saved for these pages (earlier papers / sets).
+    const existing = this.existingQuestions(book.id, range);
+    const avoidOld = existing.length ? `\n- These questions were already used in earlier papers. Do NOT repeat them or ask the same fact again in other words; cover different facts from the pages:\n${existing.slice(-250).map(q => '- ' + q.slice(0, 110)).join('\n')}` : '';
+    const ask = async (count, extra) => {
+      this.onAiCall(); // daily cost cap (throws 429 when reached)
+      const prompt = `You are creating a Kerala SCERT school practice paper from the attached textbook PDF.\nRules:\n${pageRules}\n- If the printed pages ${range.start}-${range.end} cannot be located or read, return exactly {"error":"page_range_not_found","message":"<short reason>"} and nothing else.\n- Create exactly ${count} questions in English.${extra || ''}${avoidOld}\n${format}\nReturn JSON only: {"book":"${title}","questions":[...]}`;
+      const text = await this.ai.respond({ input: [{ role: 'user', content: [file, { type: 'input_text', text: prompt }] }], json: true, maxOutputTokens: Math.min(32000, 450 * count + 1500), timeoutMs: Math.max(this.generationTimeoutMs, 90000 + 3500 * count) }); // big papers need longer
+      const data = parseModelJson(text);
+      if (data && data.error) throw new HttpError(422, data.message ? `Pages ${range.text} could not be found in this textbook: ${String(data.message).slice(0, 200)}` : `Pages ${range.text} could not be found in this textbook.`, { code: 'page_range_not_found' });
+      if (!data || !Array.isArray(data.questions)) throw new HttpError(502, 'The AI answer had no questions. Please retry.');
+      return data.questions;
+    };
+    // Keep only questions that pass every check (answer key valid, printed page inside the range), no duplicates.
+    const good = [], rejected = [], seen = new Set(); let repeats = 0;
+    const take = list => list.forEach((q, i) => {
+      try {
+        const nq = normaliseQuestion(q, i, range); const k = Grader.normalize(nq.question);
+        if (seen.has(k) || good.some(g => similarQuestion(g.question, nq.question))) return;
+        if (existing.some(e => similarQuestion(e, nq.question))) { repeats++; return; }
+        seen.add(k); good.push(nq);
+      }
+      catch (e) { rejected.push(e.message); }
+    });
+    // Round 1: ask for a few spare questions so one weak question doesn't waste the whole (paid) paper.
+    // Extra questions cost very little (the PDF is the main cost), so ask generously.
+    take(await ask(n + Math.max(5, Math.ceil(n * (n > 20 ? 0.4 : 0.6)))));
+    // Round 2 (only if needed): ask just for the missing questions, strictly inside the range.
+    if (good.length < n) {
+      const missing = n - good.length;
+      const avoid = good.map(q => '- ' + q.question.slice(0, 120)).join('\n');
+      log.info(`quiz ${book.id} ${range.text}: round 1 gave ${good.length}/${n}; asking for ${missing} more`);
+      take(await ask(Math.min(missing * 2 + 5, 60), `\n- These are ADDITIONAL questions. Some earlier questions used pages outside ${range.start}-${range.end} or repeated older questions; be strict about printed page numbers and choose new facts.${avoid ? `\n- Do not repeat these questions either:\n${avoid}` : ''}`));
+    }
+    if (good.length < n) {
+      if (repeats && repeats >= rejected.length) throw new HttpError(502, `Only ${good.length} new questions could be made from printed pages ${range.text}; ${repeats} others repeated earlier papers. Nothing was saved. These pages may be used up – choose a wider range or fewer questions.`, { rejected });
+      throw new HttpError(502, `Only ${good.length} of the ${n} questions came from printed pages ${range.text} (${rejected.slice(0, 2).join('; ')}). Nothing was saved. Check that these printed page numbers exist in this book, or choose a wider range.`, { rejected });
+    }
+    // Important questions first (keeping the AI's order inside each group).
+    const chosen = good.slice(0, n);
+    const questions = [...chosen.filter(q => q.important), ...chosen.filter(q => !q.important)].map((q, i) => ({ ...q, id: `q${i + 1}` }));
+    if (repeats) log.info(`quiz ${book.id} ${range.text}: skipped ${repeats} repeated question(s)`);
+    if (rejected.length) log.info(`quiz ${book.id} ${range.text}: dropped ${rejected.length} question(s): ${rejected.slice(0, 6).join(' | ')}`);
+    const record = { book: book.title, bookId: book.id, chapter: `Pages ${range.text}${set > 1 ? ' · Set ' + set : ''}`, pages: set > 1 ? `${range.text} (Set ${set})` : range.text, ...(set > 1 ? { set } : {}), count: n, language: 'English', questions, createdAt: new Date().toISOString(), paperId: 'p_' + crypto.randomBytes(6).toString('hex') };
     const bank = this.readBank(); bank.quizzes[key] = record; writeJson(this.bankFile, bank);
     log.info(`quiz generated book=${book.id} pages=${range.text} n=${n} ms=${Date.now() - started}`);
     return { cached: false, key, ...record };
@@ -173,7 +258,7 @@ Return JSON only: {"book":"${title}","questions":[...]}`;
 
   savedList() {
     const bank = this.readBank();
-    return Object.entries(bank.quizzes).map(([key, q]) => ({ key, book: q.book, bookId: q.bookId, pages: q.pages, count: q.count, createdAt: q.createdAt }))
+    return Object.entries(bank.quizzes).map(([key, q]) => ({ key, book: q.book, bookId: q.bookId, pages: q.pages, ...(q.set ? { set: q.set } : {}), count: q.count, createdAt: q.createdAt }))
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   }
   paper(key) {

@@ -24,9 +24,9 @@ const check = (name, cond, info = '') => { results.push({ name, ok: !!cond, info
 let aiCalls = 0;
 const fake = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => {
   if (req.url.endsWith('/moderations')) return res.end(JSON.stringify({ results: [{ flagged: false }] }));
-  aiCalls++; const t = JSON.stringify(JSON.parse(b).input); const qm = t.match(/create exactly (\d+) questions/); const pm = t.match(/pages (\d+) to (\d+)/);
+  aiCalls++; const t = JSON.stringify(JSON.parse(b).input); const qm = t.match(/create exactly (\d+) questions/i); const pm = t.match(/pages (\d+) to (\d+)/);
   let out = 'Photosynthesis is how plants make food using sunlight. / പ്രകാശസംശ്ലേഷണം.';
-  if (qm) { const n = +qm[1], p = +pm[1]; out = JSON.stringify({ questions: Array.from({ length: n }, (_, i) => i % 3 === 0 ? { id: 'q' + (i + 1), type: 'mcq', question: `Which part of the plant makes food? (${i + 1})`, options: ['Root', 'Leaf', 'Stem', 'Flower'], answer: 'Leaf', explanation: 'Leaves contain chlorophyll.', chapter: 'Life processes', source_note: `Printed page ${p}` } : i % 3 === 1 ? { id: 'q' + (i + 1), type: 'true_false', question: `Roots make food for the plant. (${i + 1})`, options: ['True', 'False'], answer: 'False', explanation: 'Leaves make food.', chapter: 'Life processes', source_note: `Printed page ${p + 1}` } : { id: 'q' + (i + 1), type: 'short_answer', question: `Name the green pigment in leaves. (${i + 1})`, options: [], answer: 'Chlorophyll', explanation: 'Chlorophyll absorbs light.', chapter: 'Life processes', source_note: `Printed page ${p}` }) }); }
+  if (qm) { const n = +qm[1], p = +pm[1]; out = JSON.stringify({ questions: Array.from({ length: n }, (_, i) => i % 3 === 0 ? { important: true, why_important: 'Main idea of the lesson', id: 'q' + (i + 1), type: 'mcq', question: `Which part of the plant makes food? (${i + 1})`, options: ['Root', 'Leaf', 'Stem', 'Flower'], answer: 'Leaf', explanation: 'Leaves contain chlorophyll.', chapter: 'Life processes', source_note: `Printed page ${p}` } : i % 3 === 1 ? { id: 'q' + (i + 1), type: 'true_false', question: `Roots make food for the plant. (${i + 1})`, options: ['True', 'False'], answer: 'False', explanation: 'Leaves make food.', chapter: 'Life processes', source_note: `Printed page ${p + 1}` } : { id: 'q' + (i + 1), type: 'short_answer', question: `Name the green pigment in leaves. (${i + 1})`, options: [], answer: 'Chlorophyll', explanation: 'Chlorophyll absorbs light.', chapter: 'Life processes', source_note: `Printed page ${p}` }) }); }
   res.end(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: out }] }] }));
 }); });
 await new Promise(r => fake.listen(0, '127.0.0.1', r));
@@ -91,10 +91,12 @@ try {
   await page.selectOption('#schoolBookSelect', 'file-SCI8');
   await page.fill('#schoolPages', '10-20');
   await clickText('Generate quiz');
-  await page.waitForSelector('text=QUESTION 10 / 10');
+  await page.waitForSelector('text=QUESTION 10 / 10').catch(async e => { console.log('STATUS:', await page.locator('#schoolQuizStatus').textContent(), 'ERR:', errors); throw e; });
   check('10 questions generated', await page.locator('#schoolQuizArea .card').count() === 10);
   check('Status shows "Newly generated"', (await page.textContent('#schoolQuizStatus')).includes('Newly generated'));
   await shot('04-school-quiz');
+  await page.waitForTimeout(100);
+  check('Book info shows saved papers for the selected book', /1\s*saved paper · 10 questions/.test(await page.textContent('#schoolBookInfo')), await page.textContent('#schoolBookInfo'));
   // answer everything correctly
   const qs = await page.evaluate(() => NumaApp.schoolData().papers[Object.keys(NumaApp.schoolData().papers)[0]].questions);
   for (let i = 0; i < qs.length; i++) {
@@ -109,6 +111,16 @@ try {
   check('Grading made no AI call', aiCalls === callsBeforeGrade);
   check('Graded on the server', (await page.textContent('#schoolQuizArea')).includes('NUMA server'));
   await shot('05-school-result');
+  // Important questions
+  check('Important questions marked ⭐', (await page.locator('#schoolQuizArea .result-row', { hasText: '⭐' }).count()) === 4);
+  await clickText('Practise important only');
+  await page.waitForSelector('text=QUESTION 4 / 4').catch(async e => { console.log('ERR:', errors, (await page.textContent('#schoolQuizArea')).slice(0, 300)); throw e; });
+  check('Practise important only shows the 4 important questions first', (await page.locator('#schoolQuizArea .card .tag', { hasText: 'IMPORTANT' }).count()) === 4);
+  await shot('05b-important-only');
+  for (let i = 0; i < 4; i++) await page.locator(`input[name="schoolq${i}"][data-v="Leaf"]`).check();
+  await clickText('Submit answers & check score');
+  await page.waitForSelector('text=Quiz result');
+  check('Important-only paper graded on this phone: 4/4', (await page.textContent('#schoolQuizArea')).includes('4 / 4') && (await page.textContent('#schoolQuizArea')).includes('this phone'));
 
   // Same request → saved paper, no AI call
   await clickText('New pages');

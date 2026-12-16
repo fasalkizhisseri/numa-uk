@@ -1,6 +1,28 @@
-// Minimal OpenAI client using Node's built-in fetch (Node 20+).
+// Minimal OpenAI client using Node's built-in http/https modules (Node 20+).
+// Not fetch(): fetch gives up when the answer takes longer than 5 minutes (big 50-question papers),
+// which showed up as "Could not reach the AI service". Our own timeout below is the only limit.
 // The key is read only from the server environment and never returned or logged.
+import http from 'node:http';
+import https from 'node:https';
 import { HttpError } from './util.mjs';
+
+function postRaw(url, headers, body, signal) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const data = Buffer.from(body);
+    const req = (u.protocol === 'http:' ? http : https).request(u, { method: 'POST', headers: { ...headers, 'Content-Length': data.length }, signal }, res => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json: async () => JSON.parse(text) });
+      });
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.end(data);
+  });
+}
 
 export class OpenAIClient {
   constructor({ apiKey, baseUrl, model, timeoutMs }) {
@@ -16,14 +38,11 @@ export class OpenAIClient {
     this.calls++;
     let r;
     try {
-      r = await fetch(this.baseUrl + pathname, {
-        method: 'POST', signal: ctrl.signal,
-        headers: { 'Authorization': `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
+      r = await postRaw(this.baseUrl + pathname, { 'Authorization': `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' }, JSON.stringify(body), ctrl.signal);
     } catch (e) {
-      if (e.name === 'AbortError') throw new HttpError(504, `The AI service did not answer within ${Math.round(timeoutMs / 1000)} seconds. Please try again.`);
-      throw new HttpError(502, 'Could not reach the AI service. Please try again later.');
+      if (e.name === 'AbortError' || ctrl.signal.aborted) throw new HttpError(504, `The AI service did not answer within ${Math.round(timeoutMs / 1000)} seconds. Please try again, or ask for fewer questions.`);
+      const code = (e && (e.code || (e.cause && e.cause.code))) || '';
+      throw new HttpError(502, `Could not reach the AI service${code ? ' (' + code + ')' : ''}. Check the internet connection and try again.`);
     } finally { clearTimeout(timer); }
     let j = null; try { j = await r.json(); } catch { /* ignore */ }
     if (!r.ok) {

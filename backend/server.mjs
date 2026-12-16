@@ -27,7 +27,7 @@ const DAILY_AI_LIMIT = Number(env('DAILY_AI_LIMIT', 200));
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const ai = new OpenAIClient({ apiKey: process.env.OPENAI_API_KEY, baseUrl: process.env.OPENAI_BASE_URL, model: env('OPENAI_MODEL', 'gpt-4.1-mini'), timeoutMs: Number(env('AI_TIMEOUT_MS', 60000)) });
 const auth = new Auth(DATA_DIR);
-const school = new SchoolRevision({ dataDir: DATA_DIR, ai, maxPdfMb: MAX_PDF_MB, maxPageSpan: Number(env('MAX_PAGE_SPAN', 30)), generationTimeoutMs: Number(env('QUIZ_TIMEOUT_MS', 180000)), onAiCall: () => reserveAiCall('generate') });
+const school = new SchoolRevision({ dataDir: DATA_DIR, ai, maxPdfMb: MAX_PDF_MB, maxPageSpan: Number(env('MAX_PAGE_SPAN', 30)), generationTimeoutMs: Number(env('QUIZ_TIMEOUT_MS', 360000)), onAiCall: () => reserveAiCall('generate') });
 const sync = new CloudSync(DATA_DIR);
 const content = new ContentStore(DATA_DIR);
 const boot = auth.bootstrapFromEnv();
@@ -102,7 +102,7 @@ route('GET', '/api/books', { auth: true }, () => ({ books: school.listBooks() })
 route('POST', '/api/quiz/generate', { auth: true, body: 8 * KB }, async ({ user, body }) => {
   // Cache hits are free and are not rate-limited.
   let hit = null;
-  try { hit = school.findCached(body.bookId, parseRange(body.pages, school.maxPageSpan), Number(body.count)); } catch { /* validated below */ }
+  if (!body.newSet) try { hit = school.findCached(body.bookId, parseRange(body.pages, school.maxPageSpan), Number(body.count)); } catch { /* validated below */ }
   if (hit) return { ok: true, cached: true, key: hit.key, ...hit.record };
   const rl = limits.generate.check(user.id);
   if (!rl.ok) throw new HttpError(429, `You have generated many new papers this hour. Try again in ${Math.ceil(rl.retryAfter / 60)} minutes, or open a saved paper.`);
