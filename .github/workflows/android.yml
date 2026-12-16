@@ -81,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-                with:
+        with:
           name: numa-uk-android-${{ github.run_number }}
           path: out
       - name: Enable KVM for the Android emulator
