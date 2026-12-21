@@ -8,6 +8,12 @@
     <!-- Needed on Android 11+ to find the phone's text-to-speech engine (read-aloud). -->
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <!-- Voice typing (Malayalam / English) and opening update downloads in the browser. -->
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <application
