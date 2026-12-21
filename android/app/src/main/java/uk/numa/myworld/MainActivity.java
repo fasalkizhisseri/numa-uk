@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.Log;
@@ -41,6 +42,8 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewFeature;
 
 import java.io.OutputStream;
+import java.util.ArrayList;
+import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -212,7 +215,31 @@ public class MainActivity extends ComponentActivity {
         web.addJavascriptInterface(new Bridge(), "NumaAndroid");
     }
 
+    private ActivityResultLauncher<Intent> speechLauncher;
+
+    /** Malayalam / English voice typing through the phone's own speech service (Web Speech does not work in WebView). */
+    private void startSpeechNow(String lang) {
+        runOnUiThread(() -> {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            String l = lang == null || lang.isEmpty() ? "ml-IN" : lang;
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, l);
+            i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[]{l});
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, l.startsWith("ml") ? "പറയൂ…" : "Speak now…");
+            try { speechLauncher.launch(i); } catch (ActivityNotFoundException e) { jsSpeech("onError", "unavailable"); }
+        });
+    }
+
+    private void jsSpeech(String fn, String value) {
+        runOnUiThread(() -> web.evaluateJavascript("window.NumaSpeech&&NumaSpeech." + fn + "(" + JSONObject.quote(value) + ")", null));
+    }
+
     private void registerLaunchers() {
+        speechLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            ArrayList<String> r = result.getData() != null ? result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+            if (result.getResultCode() == RESULT_OK && r != null && !r.isEmpty()) jsSpeech("onResult", r.get(0));
+            else jsSpeech("onError", "cancel");
+        });
         fileChooser = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (fileCallback != null) {
                 fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData()));
@@ -284,6 +311,20 @@ public class MainActivity extends ComponentActivity {
     private class Bridge {
         @JavascriptInterface public String getApiBase() { return BuildConfig.NUMA_API_BASE; }
         @JavascriptInterface public String getAppVersion() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public int getVersionCode() { return BuildConfig.VERSION_CODE; }
+
+        @JavascriptInterface
+        public void startSpeech(String lang) { startSpeechNow(lang); }
+
+        /** Opens an update download in the phone's browser – only our own GitHub releases are allowed. */
+        @JavascriptInterface
+        public void openUrl(String url) {
+            if (url == null || !url.startsWith("https://github.com/fasalkizhisseri/numa-uk/")) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, url, Toast.LENGTH_LONG).show(); }
+            });
+        }
 
         @JavascriptInterface
         public void speak(String text, String lang) {
