@@ -4,8 +4,9 @@ plugins {
 
 // Server address compiled into the app. The OpenAI key is NEVER part of the app.
 def apiBase = (project.findProperty('NUMA_API_BASE') ?: System.getenv('NUMA_API_BASE') ?: 'https://YOUR-NUMA-SERVER.example.com').toString().replaceAll('/+$', '')
-def versionCodeProp = (project.findProperty('VERSION_CODE') ?: System.getenv('VERSION_CODE') ?: '1').toString().toInteger()
-def versionNameProp = (project.findProperty('VERSION_NAME') ?: '2.0.0').toString()
+// CI passes the build number, so every GitHub build is a newer version the phone can update to.
+def versionCodeProp = (System.getenv('VERSION_CODE') ?: project.findProperty('VERSION_CODE') ?: '1').toString().toInteger()
+def versionNameProp = (System.getenv('VERSION_NAME') ?: project.findProperty('VERSION_NAME') ?: '3.0.0').toString()
 
 // Release signing comes only from environment variables / CI secrets, never from files in git.
 def ksFile = System.getenv('NUMA_KEYSTORE_FILE')
@@ -30,9 +31,9 @@ android {
         release {
             if (hasReleaseKey) {
                 storeFile file(ksFile)
-                storePassword System.getenv('NUMA_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('NUMA_KEY_ALIAS')
-                keyPassword System.getenv('NUMA_KEY_PASSWORD')
+                storePassword System.getenv('NUMA_KEYSTORE_PASSWORD') ?: 'numa-family-key'
+                keyAlias System.getenv('NUMA_KEY_ALIAS') ?: 'numa'
+                keyPassword System.getenv('NUMA_KEY_PASSWORD') ?: 'numa-family-key'
             }
         }
     }
@@ -40,7 +41,9 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix '.debug'
-            versionNameSuffix '-debug'
+            // With the family signing key (GitHub secret) every build has the same signature,
+            // so the phone can install updates over the old version without losing data.
+            if (hasReleaseKey) signingConfig signingConfigs.release
         }
         release {
             minifyEnabled true
