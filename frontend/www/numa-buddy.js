@@ -15,7 +15,8 @@
   var TOPICS = [
     ['world', '🌍', 'World', 'ലോകം'], ['india', '🇮🇳', 'India', 'ഇന്ത്യ'], ['kerala', '🌴', 'Kerala', 'കേരളം'], ['science', '🔬', 'Science & space', 'ശാസ്ത്രം'],
     ['nature', '🐾', 'Nature & animals', 'പ്രകൃതി'], ['body', '🫀', 'My body & health', 'ശരീരം'], ['family', '👨‍👩‍👧', 'Family & friends', 'കുടുംബം'], ['life', '🛡️', 'Life skills', 'ജീവിത കഴിവുകൾ'],
-    ['mind', '😊', 'Feelings', 'മനസ്സ്'], ['art', '🎨', 'Art & words', 'കലയും ഭാഷയും'], ['fun', '😂', 'Jokes & riddles', 'തമാശ'], ['brain', '🧠', 'Brain Gym', 'Brain Gym'], ['news', '📰', 'This month', 'ഈ മാസം']
+    ['mind', '😊', 'Feelings', 'മനസ്സ്'], ['art', '🎨', 'Art & words', 'കലയും ഭാഷയും'], ['why', '❓', 'Why & how?', 'എന്തുകൊണ്ട്? എങ്ങനെ?'],
+    ['music', '🎵', 'Music & K-pop', 'സംഗീതം'], ['asia', '🇰🇷', 'Korea, Japan & China', 'കൊറിയ, ജപ്പാൻ, ചൈന'], ['history', '🏛️', 'History & faiths', 'ചരിത്രം'], ['islam', '🕌', 'Islam', 'ഇസ്ലാം'], ['fun', '😂', 'Jokes & riddles', 'തമാശ'], ['brain', '🧠', 'Brain Gym', 'Brain Gym'], ['news', '📰', 'This month', 'ഈ മാസം']
   ];
   var items = [];
   function reindex() {
@@ -70,7 +71,6 @@
     var out = [];
     rawTokens(s).forEach(function (w) {
       if (STOPSET[w] || (w.length < 2 && !/\d/.test(w))) return;
-      if (!ML.test(w) && w.length >= 4 && w.length <= 6 && STOPLAT.some(function (x) { return Math.abs(x.length - w.length) <= 1 && lev(w, x) <= 1; })) return; // "whch", "wat"…
       var c = canon(w); out.push(c);
     });
     return out;
@@ -132,14 +132,40 @@
     });
     return tot ? got / tot : 0;
   }
+  function nearStop(w) { return !ML.test(w) && w.length >= 4 && w.length <= 6 && STOPLAT.some(function (x) { return Math.abs(x.length - w.length) <= 1 && lev(w, x) <= 1; }); }
   function search(text) {
-    var qt = tokens(text); if (!qt.length) return [];
+    var qt = tokens(text).filter(function (q) { return df[q] || !nearStop(q); }); // drop typo'd little words like "whch", keep real ones like "home"
+    if (!qt.length) return [];
     return items.map(function (it) { return [it, score(qt, it)]; }).filter(function (x) { return x[1] > 0.25; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
   }
 
   /* ---------- talking ---------- */
   var chat = [];
   function has(text, words) { var t = ' ' + chillu(String(text).toLowerCase()) + ' '; return words.some(function (w) { return t.indexOf(chillu(w)) >= 0; }); }
+  var TOPICWORDS = {
+    world: ['world', 'ലോക', 'countries', 'continent', 'ocean'], india: ['india', 'ഇന്ത്യ', 'bharat'], kerala: ['kerala', 'കേരള'],
+    science: ['science', 'ശാസ്ത്ര', 'space', 'ബഹിരാകാശ', 'planet', 'ഗ്രഹ'], nature: ['animal', 'മൃഗ', 'bird', 'പക്ഷി', 'nature', 'പ്രകൃതി', 'plant'],
+    body: ['body', 'ശരീര', 'health', 'ആരോഗ്യ'], family: ['family', 'കുടുംബ', 'relative', 'ബന്ധു', 'friendship'], life: ['safety', 'സുരക്ഷ', 'first aid', 'money', 'പണ', 'life skill'],
+    mind: ['feeling', 'emotion', 'മനസ്സ', 'വികാര'], art: ['art', 'drawing', 'ചിത്ര', 'proverb', 'പഴഞ്ചൊല്ല', 'idiom', 'handwriting', 'കൈയക്ഷര'],
+    music: ['music', 'സംഗീത', 'song', 'പാട്ട', 'kpop', 'k-pop', 'bts', 'blackpink', 'army', 'singer', 'ഗായ'], asia: ['korea', 'കൊറിയ', 'japan', 'ജപ്പാ', 'china', 'ചൈന', 'anime', 'hangul', 'seoul', 'tokyo'],
+    history: ['history', 'ചരിത്ര', 'ancient', 'king', 'രാജാവ', 'religion', 'മത'], islam: ['islam', 'ഇസ്ലാ', 'quran', 'ഖുർആ', 'prophet', 'നബി', 'ramadan', 'റമദാ', 'eid', 'പെരുന്നാ', 'namaz', 'നിസ്കാര', 'hajj', 'ഹജ്ജ', 'allah', 'അല്ലാഹ', 'muslim', 'മുസ്ലി'],
+    why: ['why', 'എന്തുകൊണ്ട', 'how does', 'എങ്ങനെയാണ'], fun: ['riddle', 'കടങ്കഥ']
+  };
+  function topicIn(t) { var low = chillu(String(t).toLowerCase()), hit = null; Object.keys(TOPICWORDS).forEach(function (k) { if (!hit && TOPICWORDS[k].some(function (w) { return low.indexOf(chillu(w)) >= 0; })) hit = k; }); return hit; }
+  function topicChips() { return '<div class="pills" style="margin:8px 0 0">' + TOPICS.filter(function (t) { return t[0] !== 'news'; }).map(function (t) { var on = t[0] === 'brain' ? "NumaPlus.open('brain')" : "NumaPlus.open('topic:" + t[0] + "')"; return '<button class="pill2" onclick="' + on + '">' + t[1] + ' ' + L(t[2], t[3]) + '</button>'; }).join('') + '</div>'; }
+  function qButtons(list) { return list.map(function (x) { return '<button class="quizopt" onclick="NumaBuddy.show(\'' + x.id + '\')">' + topicIcon(x.t) + ' ' + esc(ml() && x.qm ? x.qm : x.q) + '</button>'; }).join(''); }
+  function topicReply(k) {
+    var list = shuffle(items.filter(function (x) { return x.t === k; })).slice(0, 5);
+    return L('Here are things I know about ', 'ഇതാ ') + topicIcon(k) + ' <b>' + esc(topicName(k)) + '</b>' + L(' – tap one!', ' – ഒന്ന് തൊടൂ!') + qButtons(list) +
+      '<button class="btn secondary smallbtn" onclick="NumaPlus.open(\'topic:' + k + '\')">' + L('See all', 'എല്ലാം കാണാം') + ' (' + items.filter(function (x) { return x.t === k; }).length + ')</button>';
+  }
+  function HELPSTRONG(t) { return has(t, ['what can i learn', 'what can you do', 'what do you know', 'what is this app', 'what can i do here', 'എന്ത് പഠിക്ക', 'എന്തൊക്കെ പഠിക്ക', 'എന്ത് കാര്യങ്ങ', 'എന്തൊക്കെ കാര്യ', 'എന്തൊക്കെ ചെയ്യാ', 'enthu padikkam']) && !topicIn(t); }
+  function HELPQ(t) { return has(t, ['what can i learn', 'what can you do', 'what do you know', 'help me', 'help', 'what is this app', 'teach me something', 'fun fact', 'tell me something', 'എന്ത് പഠിക്ക', 'എന്തൊക്കെ പഠിക്ക', 'എന്ത് ചെയ്യാ', 'എന്തൊക്കെ ചെയ്യാ', 'എന്ത് കാര്യങ്ങ', 'എന്തൊക്കെ കാര്യ', 'സഹായ', 'പഠിപ്പിക്കൂ', 'എന്തെങ്കിലും പറ', 'രസകരമായ', 'enthu padikkam', 'enthokke']) && !topicIn(t); }
+  function helpReply() {
+    return L('I am ' + bname() + ' 🤖 Here is what we can do together:', 'ഞാൻ ' + bname() + ' 🤖 നമുക്ക് ഒരുമിച്ച് ചെയ്യാവുന്നത്:') +
+      '<div style="margin-top:6px">' + L('❓ Ask me “why” and “how” questions · 🌍 Learn about the world, India, Kerala, Korea, Japan, music, history, Islam and more · 🎯 Take quizzes · 🧠 Brain Gym · 😂 Jokes · 🤔 “What would you do?” · 🥇 Tell me your wins!', '❓ “എന്തുകൊണ്ട്, എങ്ങനെ” ചോദ്യങ്ങൾ · 🌍 ലോകം, ഇന്ത്യ, കേരളം, കൊറിയ, ജപ്പാൻ, സംഗീതം, ചരിത്രം, ഇസ്ലാം… · 🎯 Quiz · 🧠 Brain Gym · 😂 തമാശ · 🤔 “നീയാണെങ്കിൽ?” · 🥇 നിന്റെ വിജയങ്ങൾ പറയൂ!') + '</div>' +
+      '<div class="small muted" style="margin-top:6px">' + L('Try: “Who are the BTS members?”, “Why is the sea salty?”, “What is Ramadan?”', 'ഉദാ: “BTS അംഗങ്ങൾ ആരെല്ലാം?”, “കടൽ ഉപ്പായത് എന്തുകൊണ്ട്?”, “റമദാൻ എന്താണ്?”') + '</div>' + topicChips();
+  }
   function bname() { return P().buddy.name || 'Buddy'; }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
   function answerCard(it, intro, inTopic) {
@@ -166,7 +192,7 @@
       startQuiz('mix'); return;
     } else if (has(t, ['bored', 'boring', 'ബോറടി', 'bore'])) {
       out = L('Let’s fix that! 🎉 Pick one: draw today’s prompt 🎨, beat your Brain Score 🧠, or spin the wheel 🎡!', 'വാ, ഒരു കാര്യം ചെയ്യാം! 🎨 വരയ്ക്കാം, 🧠 Brain Gym, അല്ലെങ്കിൽ 🎡 spin!') + '<div class="btnrow"><button class="btn secondary smallbtn" onclick="NumaPlus.open(\'art\')">🎨</button><button class="btn secondary smallbtn" onclick="NumaPlus.open(\'brain\')">🧠</button><button class="btn secondary smallbtn" onclick="NumaPlus.open(\'wheel\')">🎡</button></div>';
-    } else if (has(t, ['thank', 'thanks', 'നന്ദി', 'nanni'])) {
+    } else if (has(t, ['thank', 'thanks', 'നന്ദി', 'nanni']) && t.split(/\s+/).length <= 4 && !has(t, ['korean', 'japanese', 'chinese', 'arabic', 'say', 'പറയ'])) {
       out = L('You are welcome, ' + n + '! 🌸 Ask me anything, any time.', 'സന്തോഷം, ' + n + '! 🌸 എപ്പോൾ വേണമെങ്കിലും ചോദിക്കൂ.');
     } else if (has(t, ['who are you', 'your name', 'ആരാണ് നീ', 'നിന്റെ പേര്', 'ninte peru'])) {
       out = L('I am ' + bname() + ', your learning buddy! 🤖 I love facts, puzzles and cheering for you.', 'ഞാൻ ' + bname() + ', നിന്റെ പഠന കൂട്ടുകാരി! 🤖');
@@ -174,15 +200,19 @@
       out = L('Hi ' + n + '! 👋 I am happy to see you. What shall we explore today?', 'ഹായ് ' + n + '! 👋 നിന്നെ കണ്ടതിൽ സന്തോഷം. ഇന്ന് എന്താണ് അറിയേണ്ടത്?');
     } else {
       p.asked++; NP().P().asked = p.asked; A().save();
-      var r = search(t);
-      if (r.length && r[0][1] >= 0.55 && (!r[1] || r[0][1] - r[1][1] >= 0.08)) out = answerCard(r[0][0], pickOne([L('Great question! 🌟', 'നല്ല ചോദ്യം! 🌟'), L('Ooh, I love this one!', 'ഇത് എനിക്ക് ഇഷ്ടമാണ്!'), L('Here you go! ✨', 'ഇതാ! ✨')]));
+      var r = HELPSTRONG(t) ? [] : search(t);
+      if (HELPSTRONG(t)) out = helpReply();
+      else if (topicIn(t) && has(t, ['tell me about', 'about ', 'കുറിച്ച്', 'patti', 'kurichu']) && t.split(/\s+/).length <= 6) out = topicReply(topicIn(t));
+      else if (r.length === 1 && r[0][1] >= 0.45) out = answerCard(r[0][0], L('Here you go! ✨', 'ഇതാ! ✨'));
+      else if (r.length && r[0][1] >= 0.55 && (!r[1] || r[0][1] - r[1][1] >= 0.08)) out = answerCard(r[0][0], pickOne([L('Great question! 🌟', 'നല്ല ചോദ്യം! 🌟'), L('Ooh, I love this one!', 'ഇത് എനിക്ക് ഇഷ്ടമാണ്!'), L('Here you go! ✨', 'ഇതാ! ✨')]));
+      else if (HELPQ(t)) out = helpReply();
+      else if (topicIn(t) && (!r.length || r[0][1] < 0.45)) out = topicReply(topicIn(t));
       else if (r.length && r[0][1] >= 0.3) out = '<div>' + L('Did you mean one of these? 🤔', 'ഇതിൽ ഏതെങ്കിലുമാണോ ഉദ്ദേശിച്ചത്? 🤔') + '</div>' + r.slice(0, 3).map(function (x) { return '<button class="quizopt" onclick="NumaBuddy.show(\'' + x[0].id + '\')">' + topicIcon(x[0].t) + ' ' + esc(ml() && x[0].qm ? x[0].qm : x[0].q) + '</button>'; }).join('');
       else {
         p.unknown.push({ q: t.slice(0, 200), date: NP().today() }); if (p.unknown.length > 300) p.unknown.shift(); A().save(); NP().checkBadges();
-        var f = items.length ? pickOne(items) : null;
-        out = pickOne([L('Wow, you really think big! 🌟 Let’s explore that together. Meanwhile, here is something fun:', 'വൗ, നീ ശരിക്കും വലുതായി ചിന്തിക്കുന്നു! 🌟 നമുക്ക് ഒരുമിച്ച് കണ്ടുപിടിക്കാം. അതുവരെ ഇതൊന്ന് നോക്കൂ:'),
-          L('What a curious mind! 🤩 Try asking Mum or Dad too, then write what you learn in your diary ✍️. Here is a cool fact for now:', 'എന്തൊരു ജിജ്ഞാസ! 🤩 ഉമ്മയോടോ ഉപ്പയോടോ ചോദിച്ച് ഡയറിയിൽ എഴുതൂ ✍️. ഇപ്പോൾ ഈ രസകരമായ കാര്യം:')]) +
-          (f ? '<div class="entry" style="margin-top:8px">' + answerCard(f) + '</div>' : '');
+        var near = r.slice(0, 3).map(function (x) { return x[0]; }); if (near.length < 3) near = near.concat(shuffle(items.filter(function (x) { return x.t !== 'fun'; })).slice(0, 3 - near.length));
+        out = pickOne([L('Ooh, what a big question! 🌟 Here are some things close to it – or pick a topic to explore:', 'ഹോ, എന്തൊരു നല്ല ചോദ്യം! 🌟 ഇതിനോട് അടുത്ത ചില അറിവുകൾ – അല്ലെങ്കിൽ ഒരു വിഷയം തിരഞ്ഞെടുക്കൂ:'),
+          L('You think like a scientist! 🔭 Let’s explore – these are close to your question:', 'നീ ഒരു ശാസ്ത്രജ്ഞയെപ്പോലെ ചിന്തിക്കുന്നു! 🔭 നിന്റെ ചോദ്യത്തോട് അടുത്തവ ഇതാ:')]) + qButtons(near) + topicChips();
       }
     }
     chat.push({ me: false, html: out });
