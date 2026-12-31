@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key comes only from the repository's CI secret, never from a file in git. With it, every build
+// has the same signature, so a newer APK installs over the old one and the diary stays.
+def ksFile = System.getenv('AURI_KEYSTORE_FILE')
+def hasKey = ksFile && file(ksFile).exists()
+
+android {
+    namespace 'uk.auri.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'uk.auri.app'
+        minSdk 24
+        targetSdk 36
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName "1.0.${System.getenv('VERSION_CODE') ?: '1'}"
+    }
+    signingConfigs {
+        family {
+            if (hasKey) {
+                storeFile file(ksFile)
+                storePassword System.getenv('AURI_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('AURI_KEY_ALIAS')
+                keyPassword System.getenv('AURI_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKey ? signingConfigs.family : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+tasks.register('copyWeb', Sync) {
+    from file("${rootDir}/../www")
+    into "${projectDir}/src/main/assets/www"
+}
+preBuild.dependsOn 'copyWeb'

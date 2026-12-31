@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auri</string>
+    <string name="speak_now">പറയൂ…</string>
+    <string name="no_voice">ഈ ഫോണിൽ കൊറിയൻ ശബ്ദം ഇല്ല. Settings → Text-to-speech എന്നതിൽ ചേർക്കാം.</string>
+    <color name="bg">#FFF4F7</color>
+    <color name="icon_bg">#FFB6CC</color>
+    <style name="Theme.Auri" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

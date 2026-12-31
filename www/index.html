@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auri 👧</title>
+<meta name="claude:search" content="Auri, a Malayalam daily-life and confidence app for young teens, styled like a pastel K-pop photocard and sticker diary. Follow the day from madrasa to bedtime, tick tips, ask questions, read lessons and stories, take quizzes, play brain games, learn to draw step by step or over a photo, keep habits, homework and a diary that locks with a parent PIN, and spin a family prize wheel. Has hamster care, Korean words, a parents area and safety tips. Also called a teen planner, aura app or journal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@700&family=Anek+Malayalam:wght@400;600&display=swap">
+<style>
+body{--bg:#fff4f7;--g:#ffc2d4;--paper:#fff;--ink:#42172c;--soft:#81506a;--ac:#cf2458;--on:#fff;--line:#f7cbd9;--tint:#ffe3ec;--pop:#ffe07a;color-scheme:light}
+body[data-t=sky]{--bg:#f1f9ff;--g:#acdcfb;--ink:#10304f;--soft:#47688a;--ac:#1766bd;--line:#c5e3f7;--tint:#dcf0fd}
+body[data-t=choco]{--bg:#fff8ea;--g:#f0cf9f;--ink:#43230f;--soft:#7d583e;--ac:#9a4316;--line:#efdab8;--tint:#fdebcb}
+body[data-t=night]{--bg:#141a33;--g:#33407a;--paper:#222b50;--ink:#fdf3f8;--soft:#c3c8e6;--ac:#ff9dbb;--on:#2a0f20;--line:#3c477a;--tint:#2d376a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Anek Malayalam','Noto Sans Malayalam',sans-serif;overflow-x:clip;padding-bottom:100px}
+h1,h2,h3,.f{font-family:Manjari,'Anek Malayalam','Noto Sans Malayalam',sans-serif;line-height:1.35;margin:0;font-weight:700}
+h1{font-size:33px}h2{font-size:24px}h3{font-size:19px}p{margin:0}a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.in{max-width:760px;margin:auto;padding:22px 18px}
+.btn{background:var(--ac);color:var(--on);border-radius:26px;padding:10px 22px;font-weight:600}
+.ghost{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);border-radius:26px;padding:10px 18px}
+.field{width:100%;min-height:50px;padding:11px 18px;border:2px solid var(--line);border-radius:26px;background:var(--paper)}.field::placeholder{color:var(--soft)}
+textarea.field{min-height:110px;border-radius:22px;resize:vertical}
+.check{background:repeating-linear-gradient(90deg,#fff6 0 22px,#fff0 22px 44px),repeating-linear-gradient(#fff6 0 22px,#fff0 22px 44px),var(--g)}
+[data-t=night] .check{background:repeating-linear-gradient(90deg,#fff1 0 22px,#fff0 22px 44px),repeating-linear-gradient(#fff1 0 22px,#fff0 22px 44px),var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;margin:14px 0 8px}
+.pc{display:flex;flex-direction:column;background:var(--paper);padding:7px 7px 0;border-radius:20px;color:inherit;text-decoration:none;box-shadow:0 5px 0 var(--line)}
+.pc svg{display:block;width:100%;border-radius:14px}.pc span{padding:10px 7px 9px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.box{background:var(--paper);border-radius:24px;padding:18px;box-shadow:0 5px 0 var(--line);margin:14px 0}
+.list{list-style:none;margin:8px 0 26px;padding:0}.list li{padding:11px 0;border-bottom:1px solid var(--line)}.list .ok{color:var(--ac);font-weight:600}
+.note{color:var(--soft);font-size:15px;margin-top:12px}
+.it{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.it>label,.it>div{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;overflow-wrap:anywhere}.it>div{display:block}.it small{display:block;color:var(--ac);font-size:14px}
+.tick{appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--soft);border-radius:50%}.tick:checked{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 0 0 5px var(--paper)}
+.del{flex:none;color:var(--soft);padding:0 6px;font-size:15px}
+.head{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto;padding:14px 18px 4px}
+.back{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);box-shadow:0 3px 0 var(--line);display:grid;place-items:center}
+.back svg{width:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+form.r{display:grid;grid-template-columns:1fr auto;gap:10px;margin:12px 0}
+.big{background:var(--pop);color:#42172c;border-radius:26px 26px 26px 6px;padding:24px 22px 20px;margin:14px 0;min-height:120px;display:grid;align-items:center;font-size:23px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{border-radius:24px;padding:8px 16px;background:var(--tint)}.tabs [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
+/* The photocard: a shiny sleeve around the user's own picture */
+.card{position:relative;aspect-ratio:3/4;border-radius:18px;padding:8px;background:linear-gradient(130deg,#ff9fc0,#ffe79a 28%,#a6efd3 52%,#9ed6ff 74%,#ffb0d0);box-shadow:0 10px 22px #42172c40}
+.card>div{height:100%;border-radius:12px;overflow:hidden;background:#fff;position:relative}
+.card img,.card>div>svg{display:block;width:100%;height:100%}
+.card::after{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(115deg,#fff0 38%,#fff7 46%,#fff0 54%);pointer-events:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gl"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd76e" stop-opacity=".95"/><stop offset=".72" stop-color="#ff8fb4" stop-opacity=".6"/><stop offset="1" stop-color="#ff8fb4" stop-opacity="0"/></radialGradient>
+<symbol id="ham" viewBox="0 0 120 120">
+<circle cx="29" cy="28" r="15" fill="var(--h1)"/><circle cx="91" cy="28" r="15" fill="var(--h1)"/><circle cx="30" cy="30" r="8" fill="#ffb3b3"/><circle cx="90" cy="30" r="8" fill="#ffb3b3"/>
+<path d="M60 16c34 0 50 24 50 56 0 30-20 44-50 44S10 102 10 72c0-32 16-56 50-56Z" fill="var(--h1)"/>
+<path d="M60 40c7 0 9 12 24 14 14 2 20 12 18 26-3 24-20 32-42 32s-39-8-42-32c-2-14 4-24 18-26 15-2 17-14 24-14Z" fill="#fffaf0"/>
+<circle cx="38" cy="55" r="6.500" fill="#33191c"/><circle cx="82" cy="55" r="6.500" fill="#33191c"/><circle cx="40" cy="52.500" r="2.300" fill="#fff"/><circle cx="84" cy="52.500" r="2.300" fill="#fff"/>
+<ellipse cx="60" cy="62" rx="4.500" ry="3.300" fill="#ef7d8c"/><path d="M60 65v4M52 69q4 5 8 0 4 5 8 0" fill="none" stroke="#33191c" stroke-width="2.500" stroke-linecap="round"/>
+<ellipse cx="27" cy="69" rx="8" ry="5" fill="#ffb3b3" opacity=".8"/><ellipse cx="93" cy="69" rx="8" ry="5" fill="#ffb3b3" opacity=".8"/>
+<path d="M60 78c9 8 9 21 0 26-9-5-9-18 0-26Z" fill="#4e3b36"/><path d="M60 82v19M56 88v10M64 88v10" stroke="#f3e7d2" stroke-width="1.500"/>
+<ellipse cx="47" cy="91" rx="7" ry="5" fill="#ffb3b3"/><ellipse cx="73" cy="91" rx="7" ry="5" fill="#ffb3b3"/><ellipse cx="42" cy="115" rx="11" ry="5" fill="#ffb3b3"/><ellipse cx="78" cy="115" rx="11" ry="5" fill="#ffb3b3"/>
+</symbol>
+<symbol id="bow" viewBox="0 0 80 60"><path d="M36 38l-14 20 12-4 6-14ZM44 38l14 20-12-4-6-14Z" fill="#d93d6d"/><path d="M40 28C28 6 8 4 6 14c-3 9-2 20 2 26 5 7 22 2 32-10ZM40 28C52 6 72 4 74 14c3 9 2 20-2 26-5 7-22 2-32-10Z" fill="#f2668f"/><path d="M36 29L16 22M44 29l20-7" stroke="#d93d6d" stroke-width="3" stroke-linecap="round"/><rect x="33" y="20" width="14" height="19" rx="7" fill="#d93d6d"/></symbol>
+<symbol id="star" viewBox="0 0 60 60"><path d="M30 5l7 16 18 2-13 12 4 18-16-9-16 9 4-18L5 23l18-2Z" fill="#ffd84d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="heart" viewBox="0 0 60 60"><path d="M30 53C-6 28 10 4 30 19 50 4 66 28 30 53Z" fill="#ff7d9f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M17 24q2-6 8-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<main>
+<section id="v-home">
+<style>
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(136px,38vw,200px);gap:16px 20px;align-items:center;padding-block:26px 34px}
+.hero{overflow:hidden}.hero h1{font-size:31px;grid-column:1/-1;background:var(--paper);border-radius:20px;padding:12px 18px 6px;justify-self:start;box-shadow:0 5px 0 var(--line)}.hero p{margin:6px 0 14px}
+.hero .w{background:var(--paper);border-radius:22px;padding:18px 14px 14px;box-shadow:0 5px 0 var(--line)}
+.wrap{position:relative;transform:rotate(4deg)}.wrap a{display:block}
+.wrap>svg{position:absolute;pointer-events:none;z-index:1}
+.now{display:flex;gap:14px;align-items:center;text-decoration:none;background:var(--ac);color:var(--on);border-radius:24px;padding:12px;margin-top:-40px;position:relative}
+.now svg{flex:none;width:92px;border-radius:15px}.now small{font-size:15px}.now .f{font-size:21px;display:block}
+#moods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+#moods button{padding:6px 0;border-radius:18px;font-size:13px;line-height:1.3}#moods svg{display:block;width:48px;margin:0 auto 4px}#moods [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--ac)}
+#hits{list-style:none;margin:8px 0 0;padding:0}#hits a{display:block;padding:11px 4px;border-bottom:1px solid var(--line);text-decoration:none}#hits small{display:block;color:var(--ac);font-size:14px}
+.two{display:grid;gap:0 16px}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<div class="hero check"><div class="in">
+<p class="f" id="brand" style="grid-column:1/-1;margin:0;font-size:28px;color:var(--ac);overflow-wrap:anywhere">Auri 👧</p><h1 id="hi"></h1><div class="w"><p id="tip" style="margin-top:0"></p><a class="btn" href="#studio" style="display:inline-block;text-decoration:none;padding-inline:16px">ചിത്രം മാറ്റാം</a></div>
+<div class="wrap"><a href="#studio" aria-label="കാർഡിലെ ചിത്രം മാറ്റാം"><div class="card"><div data-pic></div></div></a>
+<svg viewBox="0 0 80 60" style="width:78px;left:-22px;top:-20px;transform:rotate(-14deg)"><use href="#bow"/></svg>
+<svg viewBox="0 0 60 60" style="width:44px;right:-10px;top:38%"><use href="#star"/></svg>
+<svg viewBox="0 0 60 60" style="width:46px;left:-16px;bottom:10%;transform:rotate(-12deg)"><use href="#heart"/></svg></div>
+</div></div>
+<div class="in" style="padding-top:18px">
+<a class="now" id="now" href="#day"></a>
+<p class="box" id="xn" hidden></p><a class="box" href="#wheel" style="display:flex;align-items:center;gap:12px;text-decoration:none"><svg viewBox="0 0 60 60" width="36" height="36" aria-hidden="true"><use href="#star"/></svg><span><strong class="f" data-star style="font-size:22px">0</strong> നക്ഷത്രം. 50 ആയാൽ സമ്മാനചക്രം!</span></a><div class="box"><h2>ഇന്നത്തെ മൂഡ് എങ്ങനെ?</h2><div id="moods"></div><p id="ms" class="note" aria-live="polite" hidden></p></div>
+<input class="field" id="q" type="search" placeholder="തിരയൂ: ചമ്മൽ, സിനിമ, ഫോട്ടോ" aria-label="ടിപ്പുകൾ തിരയുക"><ul id="hits"></ul>
+<h2 style="margin-top:28px">പഠിക്കാം, കളിക്കാം</h2><div class="grid" id="learn"></div><h2 style="margin-top:28px">എവിടേക്കാണ് ഇന്ന്?</h2><div class="grid" id="places"></div>
+<div class="box" style="margin-top:26px"><h2>ഇന്നത്തെ ചലഞ്ച്</h2><p id="ch" style="margin:4px 0 12px"></p><button class="btn" id="chb" type="button"></button></div>
+</div></section>
+
+<section id="v-day" hidden>
+<style>
+.top .in{padding-block:24px 20px}.top p{margin-top:2px}.top .w{background:var(--paper);display:inline-block;border-radius:20px;padding:14px 18px 10px;box-shadow:0 5px 0 var(--line)}
+#days{margin-top:10px}.dr{display:grid;grid-template-columns:66px 84px 1fr;gap:12px;align-items:center;padding:9px;border-radius:22px;text-decoration:none}
+.dr svg{width:84px;border-radius:14px;display:block}.dr b{font-size:15px;font-weight:600;text-align:center}.dr .f{font-size:19px;display:block}.dr small{color:var(--soft);font-size:14px}
+.dr.on{background:var(--paper);box-shadow:inset 0 0 0 3px var(--ac)}
+#times label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}#times .field{width:140px}
+#book{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;margin-top:12px}#book svg{width:100%;border-radius:16px;border:4px solid #fff;display:block;box-shadow:0 3px 8px #42172c33}#book .no{filter:grayscale(1);opacity:.28}
+</style>
+<div class="top check"><div class="in"><div class="w"><h1>എന്റെ ദിവസം</h1><p>ഓരോന്നും തൊട്ടാൽ ടിപ്പുകൾ കാണാം.</p></div></div></div>
+<div class="in" style="padding-top:12px"><div class="row"><button class="ghost" id="off" type="button"></button><button class="ghost" id="et" type="button" aria-expanded="false">സമയം മാറ്റാം</button></div>
+<div class="box" id="times" hidden></div><div id="days"></div>
+<h2 style="margin-top:32px">സ്റ്റിക്കർ ബുക്ക്</h2><p class="note" style="margin-top:0">ഒരു സന്ദർഭത്തിലെ എല്ലാ ടിപ്പും ടിക്ക് ചെയ്താൽ അതിന്റെ സ്റ്റിക്കർ കിട്ടും.</p><div id="book"></div></div>
+</section>
+
+<section id="v-studio" hidden>
+<style>
+#ed{display:grid;gap:14px;justify-items:center}#ed .card{width:min(240px,70vw);touch-action:none;cursor:grab}#ed label{width:100%;max-width:340px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ac)}
+.up{position:relative;display:inline-flex;align-items:center;min-height:44px}.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.up:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+#cv{display:block;width:100%;max-width:420px;margin:12px auto;aspect-ratio:3/4;background:#fff;border-radius:20px;border:5px solid var(--g);touch-action:none;cursor:crosshair}
+#cols{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#cols button{width:44px;height:44px;border-radius:50%;border:4px solid var(--paper);box-shadow:0 0 0 1px var(--line)}#cols [aria-pressed=true]{box-shadow:0 0 0 4px var(--ac)}
+#alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin:14px 0}#alb button{padding:5px 5px 12px;background:#fff;border-radius:8px;box-shadow:0 4px 12px #42172c33}#alb button:nth-child(odd){transform:rotate(-2deg)}#alb button:nth-child(3n){transform:rotate(2deg)}#alb img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px}#alb .cur{box-shadow:0 0 0 4px var(--ac)}
+#ths button{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 9px}#ths i{width:28px;height:28px;border-radius:50%;border:2px solid #fff}
+</style>
+<div class="top check"><div class="in"><div class="w"><h1>എന്റെ സ്റ്റുഡിയോ</h1><p>നിന്റെ ഫോട്ടോയോ വരയോ കാർഡിൽ വെക്കൂ.</p></div></div></div>
+<div class="in">
+<div class="row"><label class="btn up">ഫോട്ടോ / വര ചേർക്കാം<input type="file" id="file" accept="image/*"></label><button class="ghost" id="dg" type="button">ഇവിടെ വരയ്ക്കാം</button></div>
+<p class="note" id="fm" role="status">ചിത്രങ്ങൾ ഈ ഫോണിൽ മാത്രം. എവിടേക്കും അയയ്ക്കില്ല, ആപ്പ് ഷെയർ ചെയ്താലും പോകില്ല.</p>
+<div class="box" id="ed" hidden><h2>കാർഡിൽ ഒതുക്കാം</h2><div class="card" id="ec"><div><img id="ei" alt="തിരഞ്ഞെടുത്ത ചിത്രം" draggable="false"></div></div><p class="note" style="margin:0">ചിത്രം വിരൽകൊണ്ട് നീക്കാം.</p>
+<label for="ez">വലുപ്പം<input type="range" id="ez" min="1" max="3" step="0.05"></label><label class="row" for="ef"><input class="tick" type="checkbox" id="ef">ചിത്രം മുഴുവനായി കാണിക്കുക</label>
+<div class="row" style="justify-content:center"><button class="btn" id="eok" type="button">കാർഡിൽ വെക്കൂ</button><button class="ghost" id="edel" type="button">മായ്ക്കുക</button><button class="ghost" id="ex" type="button">അടയ്ക്കൂ</button></div></div>
+<h2 style="margin-top:26px">എന്റെ ആൽബം</h2><div id="alb"></div><button class="ghost" id="hamb" type="button">കാർഡിൽ ഹാംസ്റ്റേഴ്സ് മതി</button>
+<div id="pad"><h2 style="margin-top:34px">വരയ്ക്കാം</h2><style>
+.rf{display:grid;gap:10px}#rbox{position:relative;background:#fff;border-radius:18px;border:4px solid var(--g);height:270px;overflow:hidden}#rbox svg,#rbox img{display:block;width:100%;height:100%;object-fit:contain}
+#rpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:12px 0}#rpick button{background:#fff;color:#42172c;border-radius:16px;padding:6px 4px;font-size:14px;line-height:1.35;box-shadow:0 3px 0 var(--line)}#rpick svg{display:block;width:100%;height:84px}
+.cw{position:relative;max-width:420px;margin:12px auto}.cw #cv{margin:0}#ov{position:absolute;inset:5px;pointer-events:none;opacity:.3;overflow:hidden;border-radius:15px}#ov svg,#ov img{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+<div class="box" style="margin-top:14px"><h3>ഇന്ന് ഇത് വരച്ചാലോ?</h3><p id="pr1"></p></div>
+<h3 style="margin-top:18px">നോക്കി വരയ്ക്കാൻ ഒരു ചിത്രം</h3><div id="rpick"></div><label class="ghost up">എന്റെ ഗാലറിയിൽ നിന്ന് ഒരു ചിത്രം<input type="file" id="rfile" accept="image/*"></label>
+<div class="rf" id="rf" hidden style="margin-top:16px"><div class="tabs"><button type="button" id="rm0">മുകളിൽ നോക്കി വരയ്ക്കാം</button><button type="button" id="rm1">മീതെ വരയ്ക്കാം</button><button type="button" id="rx">മാതൃക മാറ്റുക</button></div><div id="rbox"></div><div id="rst"><p id="rt" class="f" style="font-size:19px" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="ghost" id="rp" type="button">മുമ്പത്തെ പടി</button><button class="btn" id="rn" type="button">അടുത്ത പടി</button></div></div></div>
+<canvas id="cv" width="720" height="960" aria-label="വരയ്ക്കാനുള്ള കടലാസ്"></canvas>
+<div id="cols"></div><label for="sz" style="display:block;max-width:420px;margin:8px auto 0">വരയുടെ കട്ടി<input type="range" id="sz" min="3" max="60" value="10"></label>
+<div class="tabs" id="tools" style="justify-content:center"><button type="button" data-m="pen">പേന</button><button type="button" data-m="glow">ഓറ പേന</button><button type="button" data-m="rub">മായ്ക്കുന്ന റബ്ബർ</button></div>
+<div class="row" style="justify-content:center;margin-top:14px"><button class="ghost" id="un" type="button">ഒരു പടി പിന്നോട്ട്</button><button class="ghost" id="cl" type="button">പുതിയ കടലാസ്</button><button class="btn" id="sv" type="button">ആൽബത്തിൽ സൂക്ഷിക്കൂ</button></div></div>
+<h2 style="margin-top:36px">ആപ്പിന്റെ നിറം</h2><div class="tabs" id="ths" style="margin:12px 0 26px"></div>
+<h2><label for="app">ആപ്പിന്റെ പേര്</label></h2><input class="field" id="app" maxlength="20" autocomplete="off" style="margin:8px 0 4px" placeholder="Auri 👧"><p class="note" style="margin:0 0 26px">ഇമോജിയും ചേർക്കാം. ഒഴിച്ചിട്ടാൽ Auri 👧 എന്ന് കാണും.</p>
+<h2><label for="nick">കാർഡിൽ കാണേണ്ട വിളിപ്പേര്</label></h2><input class="field" id="nick" maxlength="20" autocomplete="off" style="margin-top:8px" placeholder="മുഴുവൻ പേര് വേണ്ട, വിളിപ്പേര് മതി">
+</div></section>
+
+<section id="v-fav" hidden><div class="top check"><div class="in"><div class="w"><h1>എന്റെ ഇഷ്ടങ്ങൾ</h1><p>ടിവി, കൊറിയൻ, മധുരം, അനിയത്തി, ഹാംസ്റ്റേഴ്സ്.</p></div></div></div><div class="in"><div class="grid" id="favs"></div></div></section>
+<section id="v-more" hidden><div class="top check"><div class="in"><div class="w"><h1>കൂടുതൽ</h1><p>ഡയറി, ശീലങ്ങൾ, പഠനം, കളികൾ, സുരക്ഷ.</p></div></div></div><div class="in"><div class="grid" id="mores"></div></div></section>
+
+<section id="v-place" hidden>
+<style>
+.stage{position:relative;height:250px;overflow:hidden;display:grid;place-items:center;margin-top:8px}
+.stage .card{width:138px;z-index:1;margin-bottom:18px}#aura{position:absolute;width:460px;height:460px;left:calc(50% - 230px);top:-114px;transition:transform .8s cubic-bezier(.2,1.5,.5,1),opacity .8s}
+.sp{position:absolute;left:calc(50% - 13px);top:100px;width:26px;opacity:0}.pop .sp{animation:sp 1s ease-out}
+@keyframes sp{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg)}}
+#deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:760px;margin:-22px auto 0;position:relative;z-index:2}#deck::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 18px 6px}
+.sl>div{background:var(--paper);border-radius:26px;padding:20px;min-height:206px;height:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start;box-shadow:0 5px 0 var(--line)}
+.sl small{font-size:15px;color:var(--ac);font-weight:600}.sl .f{font-size:22px;line-height:1.5;flex:1}.sl [aria-pressed=true]{background:var(--pop);color:#42172c}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:auto;padding:12px 18px}
+#dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#dots i{width:9px;height:9px;border-radius:50%;background:var(--g)}#dots .on{background:var(--ac)}#dots .cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0 10px;font:700 19px/1.4 Manjari,'Anek Malayalam','Noto Sans Malayalam',sans-serif}summary::marker{color:var(--ac)}
+</style>
+<div class="head" data-back></div>
+<div class="stage check" id="stage"><svg id="aura" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="url(#gl)"/></svg><div id="sps" aria-hidden="true"></div><div class="card"><div data-pic></div></div></div>
+<div id="deck" tabindex="0" role="group" aria-label="ടിപ്പുകൾ"></div>
+<div class="ctl"><button class="ghost" id="pv" type="button">മുമ്പത്തെ</button><div id="dots" aria-hidden="true"></div><button class="ghost" id="nx" type="button">അടുത്തത്</button></div>
+<div class="in" style="padding-top:4px"><details><summary>മുഴുവൻ ലിസ്റ്റും ഒരുമിച്ച് കാണാം</summary><ul class="list" id="full"></ul></details><p class="note">ഇത് മാർക്കല്ല, ഓർമ്മപ്പെടുത്തൽ മാത്രം. എല്ലാം ചെയ്തില്ലെങ്കിലും സാരമില്ല.</p></div>
+</section>
+
+<section id="v-guide" hidden><div class="head" data-back></div><div class="in" id="gbody"></div></section>
+
+<section id="v-tv" hidden><style>#clock{font:700 64px/1.1 Manjari,sans-serif;text-align:center;font-variant-numeric:tabular-nums;padding-top:12px}.ep{display:flex;align-items:center;gap:4px}.ep button{width:44px;border-radius:50%;background:var(--tint);font-size:22px}</style>
+<div class="head" data-back></div><div class="in">
+<div class="box"><h2>ഷോർട്സ് ടൈമർ</h2><p>ഷോർട്സ് തുടങ്ങിയാൽ സമയം പോകുന്നത് അറിയില്ല. ആദ്യം സമയം വെക്കൂ.</p><div id="clock" role="timer"></div><p id="tm" style="text-align:center;min-height:1.6em" aria-live="polite"></p><div class="tabs" id="mins" style="justify-content:center;margin-top:8px"></div><p class="note">ആപ്പ് തുറന്നിരിക്കുമ്പോൾ മാത്രമേ ശബ്ദം കേൾക്കൂ.</p></div>
+<h2 style="margin-top:28px">ഞാൻ കാണുന്ന സീരീസ്</h2><form class="r" id="sf1"><input class="field" id="ser" maxlength="60" placeholder="സീരീസിന്റെ പേര്" aria-label="സീരീസിന്റെ പേര്"><button class="btn">ചേർക്കൂ</button></form><div id="sl"></div>
+<h2 style="margin-top:30px">ഓൺലൈനിൽ സ്മാർട്ട് ഫാൻ</h2><ul class="list" id="fan"></ul></div></section>
+
+<section id="v-korean" hidden><style>.ko{font:700 40px/1.3 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}.kc{text-align:center;background:var(--pop);color:#42172c;border-radius:26px;padding:26px 18px;min-height:210px;display:grid;align-content:center;gap:6px}#kq{display:grid;gap:10px;margin-top:14px}#kq button{background:var(--tint);border-radius:20px;padding:12px 18px;text-align:start}#kq .good{background:var(--ac);color:var(--on)}</style>
+<div class="head" data-back></div><div class="in"><div class="tabs" id="km"><button type="button" data-k="learn">പഠിക്കാം</button><button type="button" data-k="quiz">ക്വിസ്</button></div>
+<div class="kc" style="margin-top:14px"><div class="ko" id="kw" lang="ko"></div><p class="f" id="kp" style="font-size:22px"></p><p id="kd" aria-live="polite"></p></div><div id="kq"></div><div class="row" style="margin-top:14px"><button class="btn" id="kn" type="button">അടുത്ത വാക്ക്</button><button class="ghost" id="ks" type="button" hidden>കേൾക്കാം</button></div>
+<p class="note">ഉച്ചാരണം മലയാളത്തിൽ ഏകദേശം മാത്രം.</p></div></section>
+
+<section id="v-sweet" hidden><div class="head" data-back></div><div class="in"><div class="big f" id="sw"></div><button class="btn" id="swb" type="button">ഇന്ന് ഏത് ഉണ്ടാക്കും?</button><div id="rec" style="margin-top:22px"></div><p class="note">കത്തി, അടുപ്പ്, മിക്സി എന്നിവ ഉപയോഗിക്കുമ്പോൾ മുതിർന്ന ഒരാൾ കൂടെ വേണം. നട്സ്, പാൽ അലർജിയുള്ളവർക്ക് കൊടുക്കും മുമ്പ് ചോദിക്കുക. ഹാംസ്റ്ററിന് മധുരം കൊടുക്കരുത്.</p></div></section>
+
+<section id="v-sister" hidden><style>#br{width:170px;height:170px;border-radius:50%;margin:34px auto;display:grid;place-items:center;text-align:center;background:var(--g);transition:transform 4s ease-in-out}</style>
+<div class="head" data-back></div><div class="in"><div class="tabs" id="sm"></div><div class="big f" id="st" aria-live="polite"></div><button class="btn" id="sn" type="button">വേറൊന്ന്</button>
+<div class="box"><h2>ദേഷ്യം വന്നോ? ഒരു മിനിറ്റ് ശ്വസിക്കാം</h2><div id="br" class="f">തയ്യാറാണോ?</div><div style="text-align:center"><button class="btn" id="bb" type="button">തുടങ്ങാം</button></div></div>
+<h2 style="margin-top:26px">ചേച്ചിയുടെ ഓറ</h2><ul class="list" id="sr"></ul></div></section>
+
+<section id="v-pets" hidden><style>.hp{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}.hp svg{width:120px;max-width:100%;display:block;margin:0 auto 8px}.hp .field{text-align:center;padding-inline:8px}</style>
+<div class="head" data-back></div><div class="in"><div class="box hp"><div><svg viewBox="0 0 120 122" style="--h1:#f0b76c" aria-hidden="true"><use href="#ham"/></svg><input class="field" id="pet1" maxlength="16" placeholder="പേര്" aria-label="ആദ്യത്തെ ഹാംസ്റ്ററിന്റെ പേര്"></div><div><svg viewBox="0 0 120 122" style="--h1:#b8aab5" aria-hidden="true"><use href="#ham"/></svg><input class="field" id="pet2" maxlength="16" placeholder="പേര്" aria-label="രണ്ടാമത്തെ ഹാംസ്റ്ററിന്റെ പേര്"></div></div>
+<h2 style="margin-top:26px">ഇന്നത്തെ പരിചരണം</h2><div id="pcare"></div>
+<div class="box"><h2>കൂട് വൃത്തിയാക്കൽ</h2><p id="cln" style="margin:4px 0 12px"></p><button class="btn" id="clb" type="button">ഇന്ന് വൃത്തിയാക്കി</button></div>
+<h2 style="margin-top:26px">അറിയണം</h2><ul class="list" id="pt"></ul></div></section>
+
+<section id="v-talk" hidden><div class="head" data-back></div><div class="in"><p>എന്ത് പറയണമെന്ന് അറിയാതെ വരുമ്പോൾ ഒരെണ്ണം എടുത്തോളൂ.</p><div class="tabs" id="who" style="margin-top:12px"></div><div class="big f" id="line" aria-live="polite"></div><button class="btn" id="next" type="button">വേറൊന്ന് കാണിക്കൂ</button><h2 style="margin-top:32px">നന്നായി സംസാരിക്കാൻ</h2><ul class="list" id="tk"></ul></div></section>
+
+<section id="v-game" hidden><style>#opts{display:grid;gap:10px;margin:16px 0}#opts button{text-align:start;padding:14px 18px;border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--line)}#opts .good{background:var(--ac);color:var(--on);font-weight:600}#opts .try{box-shadow:inset 0 0 0 2px var(--soft)}#why{background:var(--tint);border-radius:20px;padding:16px 18px;margin-bottom:16px}</style>
+<div class="head" data-back></div><div class="in"><p id="gn" style="color:var(--soft)"></p><div class="big f" id="gq"></div><div id="opts"></div><p id="why" aria-live="polite" hidden></p><button class="btn" id="gx" type="button" hidden>അടുത്തത്</button></div></section>
+
+<section id="v-mine" hidden><div class="head" data-back></div><div class="in"><p class="note" style="margin-top:0">ഇവിടെ എഴുതുന്നത് ഈ ഫോണിൽ മാത്രം. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ ഇതും പോകും.</p>
+<h2 style="margin-top:18px">എന്റെ മൂഡ്, ഈ ആഴ്ച</h2><div class="row" id="wk" style="margin-top:8px;gap:6px"></div>
+<h2 style="margin-top:28px">എന്റെ ലിസ്റ്റ്</h2><form class="r" id="of"><input class="field" id="own" maxlength="120" placeholder="പുതിയ കാര്യം" aria-label="പുതിയ കാര്യം"><button class="btn">ചേർക്കൂ</button></form><div id="ol"></div>
+<style>#dk button{padding:5px;width:52px;border-radius:16px;background:var(--tint)}#dk svg{display:block;width:100%;height:36px}#dk [aria-pressed=true]{box-shadow:0 0 0 3px var(--ac)}.shb{color:var(--ac);font-size:15px;padding:0}.lk{display:flex;gap:10px;align-items:center;color:var(--soft)}.lk svg{width:24px;flex:none}</style>
+<h2 style="margin-top:32px">എന്റെ ഡയറി</h2><p class="note" id="dq" style="margin-top:2px"></p>
+<form id="df" style="display:grid;gap:12px;margin:10px 0"><textarea class="field" id="dia" lang="ml" maxlength="6000" style="min-height:170px" aria-label="ഇന്നത്തെ ഡയറി" placeholder="ഇന്ന് എന്തൊക്കെ ഉണ്ടായി?"></textarea>
+<div><button class="btn" id="mic" type="button">പറഞ്ഞ് എഴുതാം</button><p class="note" id="mh" role="status" hidden>ഇപ്പോൾ തുറന്ന കീബോർഡിലെ <strong>മൈക്ക്</strong> ചിഹ്നം തൊട്ട് മലയാളത്തിൽ പറയൂ. പറയുന്നത് ഇവിടെ എഴുത്തായി വരും. കുത്തും കോമയും വേണമെങ്കിൽ പിന്നീട് ചേർക്കാം.</p>
+<details><summary>മൈക്ക് കാണുന്നില്ലേ? മലയാളം വരുന്നില്ലേ?</summary><ol style="padding-left:1.3em;margin:0 0 14px"><li>Play Store-ൽ നിന്ന് Gboard (Google കീബോർഡ്) ഉണ്ടെന്ന് ഉറപ്പാക്കുക.</li><li>Gboard Settings → Languages → Add keyboard → Malayalam ചേർക്കുക.</li><li>Gboard Settings → Voice typing ഓൺ ആക്കുക.</li><li>എഴുതുമ്പോൾ താഴെയുള്ള ഗ്ലോബ് ചിഹ്നം തൊട്ട് മലയാളം ആക്കിയിട്ട് മൈക്ക് തൊടുക.</li></ol></details></div>
+<div class="row" id="dk" role="group" aria-label="സ്റ്റിക്കർ"></div>
+<div class="row"><button class="ghost">സൂക്ഷിക്കൂ</button><button class="btn" type="button" id="dlock">സൂക്ഷിച്ച് പൂട്ടിവെക്കൂ</button></div></form>
+<p class="note" id="dn"></p><details id="hpb"><summary id="hps"></summary><form id="hpf" style="display:grid;gap:10px;padding:4px 0 16px"><div id="hpol"><label for="hpo">പഴയ PIN</label><input class="field" id="hpo" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div><label for="hp1">പുതിയ PIN (4 മുതൽ 8 വരെ അക്കം)</label><input class="field" id="hp1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div><label for="hp2">ഒരിക്കൽ കൂടി</label><input class="field" id="hp2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><button class="btn" style="justify-self:start">PIN വെക്കൂ</button><p class="note" id="hpm" role="status" style="margin:0"></p></form></details>
+<div class="row" style="margin:14px 0 4px"><button class="ghost" type="button" id="dopen">പൂട്ട് തുറക്കാം</button></div><form class="r" id="dpf" hidden><input class="field" id="dpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><button class="btn">തുറക്കൂ</button></form><p class="note" id="dpm" role="status" style="margin-top:4px"></p><div id="dl"></div>
+<p class="note">വിഷമം തോന്നുന്ന ദിവസമാണെങ്കിൽ എഴുതിവെച്ചാൽ മാത്രം പോരാ. വീട്ടിൽ വിശ്വാസമുള്ള ഒരാളോട് പറയണേ.</p></div></section>
+
+<section id="v-safe" hidden><style>.call{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--pop);color:#42172c;border-radius:24px;padding:20px}.call a{text-decoration:none}.call strong{display:block;font-size:42px;line-height:1.2;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}</style>
+<div class="head" data-back></div><div class="in"><div class="call"><a href="tel:1098"><strong class="f">1098</strong>ചൈൽഡ് ലൈൻ, കുട്ടികൾക്ക്</a><a href="tel:112"><strong class="f">112</strong>അടിയന്തര സഹായം</a></div><div id="sf" style="margin-top:24px"></div></div></section>
+<section id="v-ask" hidden><div class="head" data-back></div><div class="in"><p>മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കൂ. 349 ഉത്തരങ്ങൾ ആപ്പിനുള്ളിലുണ്ട്.</p><form class="r" id="af"><input class="field" id="aq" maxlength="200" autocomplete="off" placeholder="BTS അംഗങ്ങൾ ആരെല്ലാം?" aria-label="നിന്റെ ചോദ്യം"><button class="btn">ചോദിക്കൂ</button></form><div id="aa" aria-live="polite"></div><h2 style="margin-top:30px">വിഷയം തിരഞ്ഞെടുക്കൂ</h2><div class="tabs" id="tp" style="margin:12px 0"></div><div id="tl"></div></div></section>
+<section id="v-read" hidden><div class="head" data-back></div><div class="in"><div class="tabs" id="rs1"></div><div id="rl" style="margin-top:14px"></div></div></section>
+<section id="v-quiz" hidden><style>.ops{display:grid;gap:10px;margin:14px 0}.ops button{text-align:start;padding:13px 18px;border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--line)}.ops .good{background:var(--ac);color:var(--on);font-weight:600}.ops .try{box-shadow:inset 0 0 0 2px var(--soft)}</style><div class="head" data-back></div><div class="in"><div class="tabs" id="qs"></div><div id="qz" style="margin-top:14px"></div></div></section>
+<section id="v-brain" hidden><style>#mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}#mg button{padding:0;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--g)}#mg svg{display:block;width:100%;height:100%}.num{font:700 46px/1.3 Manjari,sans-serif;text-align:center;overflow-wrap:anywhere}</style><div class="head" data-back></div><div class="in"><div class="tabs" id="bt"></div><div id="bg" style="margin-top:14px"></div></div></section>
+<section id="v-wheel" hidden><style>#wh{display:block;width:min(100%,340px);margin:26px auto 14px;transition:transform 4.300s cubic-bezier(.15,.7,.15,1)}.ptr{position:relative}#v-wheel{overflow-x:clip}.ptr::before{content:"";position:absolute;left:calc(50% - 14px);top:-20px;border:14px solid #0000;border-top:26px solid var(--ac);z-index:1}</style><div class="head" data-back></div><div class="in"><p id="wi"></p><div class="ptr"><svg id="wh" viewBox="0 0 320 320" role="img" aria-label="സമ്മാനചക്രം"></svg></div><div style="text-align:center"><button class="btn" id="wb" type="button"></button></div><div class="big f" id="wr" aria-live="polite" hidden></div><h2 style="margin-top:26px">എന്റെ സമ്മാനങ്ങൾ</h2><div id="wl"></div><p class="note">നക്ഷത്രം കിട്ടാൻ: ടിപ്പ് ടിക്ക് ചെയ്യുക, ശീലം ചെയ്യുക, ക്വിസും ഗെയിമും കളിക്കുക. ദിവസം പരമാവധി 40.</p></div></section>
+<section id="v-habit" hidden><div class="head" data-back></div><div class="in"><h2>എന്റെ ശീലങ്ങൾ</h2><form class="r" id="hf"><input class="field" id="hab" maxlength="60" placeholder="പുതിയ ശീലം" aria-label="പുതിയ ശീലം"><button class="btn">ചേർക്കൂ</button></form><div class="tabs" id="hs"></div><div id="hl" style="margin-top:12px"></div><h2 style="margin-top:32px">വായിക്കുന്ന പുസ്തകങ്ങൾ</h2><form class="r" id="bf"><input class="field" id="bk" maxlength="80" placeholder="പുസ്തകത്തിന്റെ പേര്" aria-label="പുസ്തകത്തിന്റെ പേര്"><button class="btn">ചേർക്കൂ</button></form><div id="bl"></div></div></section>
+<section id="v-bday" hidden><div class="head" data-back></div><div class="in"><div class="big f" id="bd"></div><div class="box" id="lt" hidden></div><h2 style="margin-top:26px">ഭാവിയിലെ എനിക്ക് ഒരു കത്ത്</h2><p class="note" style="margin-top:0">പൂട്ടിവെച്ചാൽ ആ ദിവസം വരെ തുറക്കില്ല.</p><form id="cf" style="display:grid;gap:10px;margin:10px 0;justify-items:start"><textarea class="field" id="cap" maxlength="1500" aria-label="കത്ത്"></textarea><label for="cd">തുറക്കേണ്ട ദിവസം</label><input class="field" type="date" id="cd"><button class="btn">പൂട്ടിവെക്കൂ</button></form><p class="note" id="cm" role="status"></p><div id="cl2"></div></div></section>
+<section id="v-plan" hidden><div class="head" data-back></div><div class="in"><h2>തീർക്കാനുള്ളത്</h2><form id="tf" style="display:grid;gap:10px;margin:12px 0"><input class="field" id="tk1" maxlength="100" placeholder="ഉദാ: സയൻസ് പ്രോജക്റ്റ്, കണക്ക് പരീക്ഷ" aria-label="ജോലി അല്ലെങ്കിൽ പരീക്ഷ"><div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input class="field" type="date" id="tkd" aria-label="അവസാന ദിവസം"><button class="btn">ചേർക്കൂ</button></div></form><div id="tls"></div>
+<h2 style="margin-top:32px">ക്ലാസ് ടൈംടേബിൾ</h2><p class="note" style="margin:0 0 10px">ഓരോ ദിവസത്തെ വിഷയങ്ങൾ എഴുതിവെച്ചാൽ തലേന്ന് ബാഗ് ഒരുക്കാൻ എളുപ്പമാകും.</p><div class="tabs" id="ttd"></div><textarea class="field" id="ttx" maxlength="400" style="margin-top:12px" aria-label="വിഷയങ്ങൾ" placeholder="കണക്ക്, സയൻസ്, ഹിന്ദി…"></textarea><div class="box" id="tmr"></div></div></section>
+<section id="v-parent" hidden><div class="head" data-back></div><div class="in" id="pa"></div></section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--paper);border-top:2px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom,0px));z-index:5}
+nav div{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav a{display:grid;justify-items:center;gap:1px;padding:7px 0 5px;border-radius:18px;color:var(--soft);text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{background:var(--tint);color:var(--ac);font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:94px;max-width:480px;margin:auto;background:#42172c;color:#fff;border-radius:18px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;z-index:6;min-height:56px}#toast button{color:#ffe07a;font-weight:600;padding:0 14px}
+</style>
+<div id="toast" role="status" hidden><span id="tt"></span><button type="button" id="undo">തിരികെ വേണം</button></div>
+<nav aria-label="പ്രധാന ഭാഗങ്ങൾ"><div>
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>ഹോം</a>
+<a href="#day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>ദിവസം</a>
+<a href="#studio"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19ZM14 6l4 4"/></svg>സ്റ്റുഡിയോ</a>
+<a href="#fav"><svg viewBox="0 0 24 24"><path d="M12 20C1 12 5 3 12 8c7-5 11 4 0 12Z"/></svg>ഇഷ്ടങ്ങൾ</a>
+<a href="#more"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z"/></svg>കൂടുതൽ</a>
+</div></nav>
+
+<script src="know.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Pictures on the cards, drawn on a 160 x 100 tile.
+const ART={
+cinema:'<rect x="38" y="20" width="84" height="44" rx="4" fill="#fff6ea"/><path d="M72 31l20 11-20 11Z" fill="#ff8ba3"/><path d="M30 100V84a9 9 0 0 1 18 0v16M58 100V84a9 9 0 0 1 18 0v16M86 100V84a9 9 0 0 1 18 0v16M114 100V84a9 9 0 0 1 18 0v16" fill="#d2445f"/>',
+tea:'<path d="M52 42h48l-6 40H58Z" fill="#fff6ea"/><path d="M55 54h42l-4 28H59Z" fill="#c97a45"/><path d="M98 50c20-2 18 24-2 22" fill="none" stroke="#fff6ea" stroke-width="5"/><ellipse cx="76" cy="86" rx="40" ry="5" fill="#ffb78f"/><path d="M68 34c-6-8 6-10 0-18M84 34c-6-8 6-10 0-18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+person:'<circle cx="56" cy="42" r="15" fill="#c67d52"/><path d="M41 42c0-26 30-26 30 0-8-1-14-5-17-10-3 5-7 9-13 10Z" fill="#2a1418"/><path d="M28 100c0-26 10-38 28-38s28 12 28 38Z" fill="#2fb8a4"/><circle cx="106" cy="42" r="15" fill="#a8623d"/><path d="M91 40c0-24 30-24 30 0-10 0-20-2-30 0Z" fill="#2a1418"/><path d="M80 100c0-26 8-38 26-38s28 12 28 38Z" fill="#ff8ba3"/>',
+place:'<path d="M0 100l48-58 32 34 26-32 54 56Z" fill="#2f6f8f"/><path d="M48 42l14 15-10 4-8-5-9 2ZM106 44l12 13-11-3-9 1Z" fill="#fff6ea"/><path d="M80 12c13 0 20 9 20 19 0 13-20 31-20 31S60 44 60 31c0-10 7-19 20-19Z" fill="#ff6f86"/><circle cx="80" cy="31" r="8" fill="#fff6ea"/>',
+food:'<circle cx="80" cy="54" r="33" fill="#fff6ea"/><circle cx="80" cy="54" r="23" fill="#ffe3c2"/><path d="M62 56c6-16 30-16 36 0Z" fill="#e8934a"/><circle cx="74" cy="51" r="2.500" fill="#94efd2"/><circle cx="85" cy="49" r="2.500" fill="#d2445f"/><path d="M30 26v14c0 8 10 8 10 0V26M35 26v56M126 82V26c-9 4-10 20-8 30h8" fill="none" stroke="#dbe6f3" stroke-width="4" stroke-linecap="round"/>',
+bday:'<path d="M42 58h76v32H42Z" fill="#ff8ba3"/><path d="M42 58h76v10q-9 10-19 0-9 10-19 0-10 10-19 0-10 10-19 0Z" fill="#fff6ea"/><path d="M60 58V40M80 58V36M100 58V40" stroke="#94efd2" stroke-width="5"/><path d="M60 38q-6-7 0-14 6 7 0 14ZM80 34q-6-7 0-14 6 7 0 14ZM100 38q-6-7 0-14 6 7 0 14Z" fill="#ffe08a"/><rect x="30" y="89" width="100" height="5" rx="2" fill="#dbe6f3"/>',
+shop:'<path d="M40 40h50l6 54H34Z" fill="#ffb78f"/><path d="M53 48V34c0-16 24-16 24 0v14" fill="none" stroke="#fff6ea" stroke-width="4"/><path d="M88 54h36l5 40H96Z" fill="#94efd2"/><path d="M98 60V50c0-11 16-11 16 0v10" fill="none" stroke="#fff6ea" stroke-width="4"/>',
+trip:'<rect x="24" y="28" width="112" height="52" rx="10" fill="#ff6f86"/><path d="M34 37h22v18H34ZM62 37h22v18H62ZM90 37h38v18H90Z" fill="#dff3ff"/><rect x="24" y="61" width="112" height="6" fill="#ffe08a"/><circle cx="50" cy="82" r="10" fill="#0a1d35"/><circle cx="110" cy="82" r="10" fill="#0a1d35"/><circle cx="50" cy="82" r="4" fill="#dbe6f3"/><circle cx="110" cy="82" r="4" fill="#dbe6f3"/>',
+kin:'<path d="M22 54L80 16l58 38Z" fill="#c4553f"/><path d="M34 54h92v40H34Z" fill="#fff6ea"/><path d="M70 64h20v30H70Z" fill="#8a4b32"/><path d="M44 62h16v14H44ZM100 62h16v14h-16Z" fill="#ffd36b"/><path d="M34 94h92" stroke="#ffb78f" stroke-width="5"/>',
+party:'<path d="M20 14q60 44 120 0" fill="none" stroke="#ffe08a" stroke-width="3"/><g fill="#ff8ba3"><circle cx="36" cy="24" r="6"/><circle cx="124" cy="24" r="6"/><circle cx="80" cy="36" r="6"/></g><g fill="#fff"><circle cx="57" cy="33" r="6"/><circle cx="103" cy="33" r="6"/></g><path d="M56 92h48l-10-10H66ZM77 56h6v28h-6Z" fill="#e2a93c"/><path d="M60 56h40q-6 12-20 12T60 56Z" fill="#ffd36b"/><path d="M80 55q-8-6 0-16 8 10 0 16Z" fill="#fff3c9"/>',
+stage:'<path d="M80 0L36 94h88Z" fill="#ffe08a" opacity=".35"/><ellipse cx="80" cy="92" rx="50" ry="7" fill="#ffb78f"/><path d="M80 50v40" stroke="#dbe6f3" stroke-width="4"/><rect x="70" y="18" width="20" height="32" rx="10" fill="#fff6ea"/><path d="M70 28h20M70 35h20" stroke="#7b8ea6" stroke-width="2"/><path d="M62 38c0 26 36 26 36 0" fill="none" stroke="#dbe6f3" stroke-width="4"/>',
+school:'<rect x="48" y="30" width="64" height="62" rx="16" fill="#2fb8a4"/><path d="M66 30c0-20 28-20 28 0" fill="none" stroke="#fff6ea" stroke-width="5"/><rect x="57" y="58" width="46" height="26" rx="7" fill="#1f8577"/><path d="M57 66h46" stroke="#ffe08a" stroke-width="3"/><path d="M118 90V44l6-10 6 10v46Z" fill="#ffd36b"/>',
+daily:'<circle cx="80" cy="60" r="22" fill="#ffe08a"/><path d="M80 24v-10M50 36l-8-8M110 36l8-8M44 62H32M116 62h12" stroke="#ffb78f" stroke-width="5" stroke-linecap="round"/><path d="M0 70q40-14 80 0t80 0v30H0Z" fill="#2f6f8f"/>',
+ready:'<rect x="52" y="10" width="56" height="80" rx="28" fill="#dbe6f3"/><rect x="58" y="16" width="44" height="68" rx="22" fill="#7fb4d6"/><path d="M68 50l24-24M72 64l22-22" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M44 94h72" stroke="#ffb78f" stroke-width="6" stroke-linecap="round"/>',
+phone:'<rect x="56" y="10" width="48" height="82" rx="9" fill="#fff6ea"/><rect x="61" y="18" width="38" height="62" rx="3" fill="#1d4a78"/><path d="M66 26h22v11H66ZM72 43h22v11H72Z" fill="#94efd2"/><path d="M66 60h18v11H66Z" fill="#ffb78f"/>',
+oops:'<path d="M46 40h40l22 34q-26 12-46-4Z" fill="#fff6ea"/><path d="M106 72q34 6 30 18H70q20-4 36-18Z" fill="#c97a45"/><path d="M54 54c-16 6-10 22 8 14" fill="none" stroke="#fff6ea" stroke-width="5"/><path d="M118 40v-16M118 50v.1" stroke="#ffe08a" stroke-width="6" stroke-linecap="round"/>'};
+
+// Each place: id, name, search words, [before, there, after]. Saved ticks use the id and the position: add new tips at the end of a group.
+const P=[
+['cinema','സിനിമയ്ക്ക്','cinema movie film തിയേറ്റർ',[
+ ['സമയത്തിന് മുമ്പേ ഒരുങ്ങുക','വൃത്തിയുള്ള, നിനക്ക് ഇഷ്ടമുള്ള, സുഖമുള്ള വസ്ത്രം ഇടുക','ഒരു ചെറിയ ടവലും വെള്ളവും എടുക്കുക'],
+ ['നിവർന്ന്, തിരക്കുകൂട്ടാതെ നടക്കുക','ഫോൺ സൈലന്റ് ആക്കി മാറ്റിവെക്കുക','സിനിമയ്ക്കിടെ സംസാരം കുറയ്ക്കുക, കഥ മുൻകൂട്ടി പറയാതിരിക്കുക'],
+ ['പോപ്‌കോൺ കവർ വേസ്റ്റ് ബിന്നിൽ ഇടുക','ഇഷ്ടപ്പെട്ട സീൻ ഏതെന്ന് എല്ലാവരോടും ചോദിക്കുക','കൊണ്ടുപോയതിന് വീട്ടുകാരോട് നന്ദി പറയുക']]],
+['tea','ഫ്രണ്ട്സിനൊപ്പം ചായ','tea friends chaya cafe കൂട്ടുകാർ',[
+ ['എവിടെ, ആരുടെ കൂടെ എന്ന് വീട്ടിൽ പറയുക','ആവശ്യത്തിന് പൈസ കരുതുക','പറഞ്ഞ സമയത്ത് എത്തുക'],
+ ['എല്ലാവരെയും പേര് വിളിച്ച് ഹായ് പറയുക','ഫോൺ മാറ്റിവെച്ച് കേൾക്കുക','മിണ്ടാതിരിക്കുന്ന കൂട്ടുകാരിയെയും സംസാരത്തിൽ കൂട്ടുക','അവിടെ ഇല്ലാത്തവരെ കുറ്റം പറയാതിരിക്കുക'],
+ ['സ്വന്തം പങ്ക് പൈസ കൊടുക്കുക','വിളമ്പിയ ആളോട് നന്ദി പറയുക','വീട്ടിലെത്തിയെന്ന് അറിയിക്കുക']]],
+['person','പുതിയ ആളെ കാണാൻ','new person meet പരിചയപ്പെടൽ നാണം ചമ്മൽ',[
+ ['ഒന്ന് ശ്വാസമെടുക്കുക, നാണം തോന്നുന്നത് സാധാരണമാണ്','ചോദിക്കാൻ ഒരു ചോദ്യം മനസ്സിൽ കരുതുക'],
+ ['കണ്ണിൽ നോക്കി പുഞ്ചിരിക്കുക','വ്യക്തമായി സ്വന്തം പേര് പറയുക','അവരുടെ പേര് ചോദിച്ച് ഓർത്തുവെക്കുക','അവർ പറയുന്നത് മുഴുവൻ കേൾക്കുക'],
+ ['“പരിചയപ്പെട്ടതിൽ സന്തോഷം” എന്ന് പറയുക','അടുത്ത തവണ പേര് വിളിച്ച് സംസാരിക്കുക']]],
+['place','പുതിയ സ്ഥലത്തേക്ക്','new place tour visit',[
+ ['ആ സ്ഥലത്തെക്കുറിച്ച് ഒരു കാര്യം വായിച്ചറിയുക','നടക്കാൻ സുഖമുള്ള ചെരിപ്പ് ഇടുക','ഫോൺ ചാർജ് ചെയ്യുക'],
+ ['തല ഉയർത്തി, തോൾ അയച്ച് നടക്കുക','അറിയാത്തത് മടിക്കാതെ ചോദിക്കുക','അവിടത്തെ രീതികളും നിയമങ്ങളും ബഹുമാനിക്കുക','കൂടെയുള്ളവരെ കാണാവുന്ന ദൂരത്തിൽ നിൽക്കുക'],
+ ['വൃത്തികേടാക്കാതെ മടങ്ങുക','ഇഷ്ടപ്പെട്ട ഒരു കാര്യം എഴുതിവെക്കുക']]],
+['food','റെസ്റ്റോറന്റിൽ','restaurant hotel food ഹോട്ടൽ ഭക്ഷണം',[
+ ['കൈ കഴുകുക','അലർജിയുള്ള ഭക്ഷണം ഉണ്ടെങ്കിൽ ഓർഡറിനു മുമ്പ് പറയുക'],
+ ['മെനു നോക്കി പതുക്കെ, വ്യക്തമായി ഓർഡർ ചെയ്യുക','എല്ലാവർക്കും കിട്ടിയ ശേഷം കഴിച്ചു തുടങ്ങുക','വായ അടച്ച് ചവയ്ക്കുക, വായിൽ ഭക്ഷണം വെച്ച് സംസാരിക്കാതിരിക്കുക','വിളമ്പുന്നവരോട് “പ്ലീസ്”, “താങ്ക്യൂ” പറയുക','കഴിക്കാൻ പറ്റുന്നത്ര മാത്രം എടുക്കുക'],
+ ['ടിഷ്യുവും പ്ലേറ്റും ഒതുക്കി വെക്കുക','ഭക്ഷണം വാങ്ങിത്തന്നവരോട് നന്ദി പറയുക']]],
+['bday','ബർത്ത്ഡേ പാർട്ടി','birthday party പിറന്നാൾ gift സമ്മാനം',[
+ ['ചെറിയൊരു സമ്മാനമോ സ്വന്തമായി എഴുതിയ കാർഡോ ഒരുക്കുക','എപ്പോൾ തീരും, ആര് കൂട്ടാൻ വരും എന്ന് വീട്ടിൽ പറഞ്ഞുറപ്പിക്കുക'],
+ ['ആദ്യം പിറന്നാളുകാരിയെ വിഷ് ചെയ്യുക','അവിടത്തെ ഉമ്മയോടും ഉപ്പയോടും ഹായ് പറയുക','അറിയാത്ത ഒരാളോടെങ്കിലും സംസാരിക്കുക','ഗെയിമിൽ തോറ്റാലും ചിരിച്ച് കൈയടിക്കുക'],
+ ['പോകും മുമ്പ് നന്ദി പറഞ്ഞ് യാത്ര ചോദിക്കുക','സാധനങ്ങൾ ഒതുക്കാൻ സഹായിക്കുക']]],
+['shop','ഷോപ്പിംഗിന്','shopping mall കട മാൾ വാങ്ങൽ',[
+ ['വേണ്ടത് എന്തെന്ന് ലിസ്റ്റ് എഴുതുക','എത്ര പൈസ ചെലവാക്കാം എന്ന് വീട്ടിൽ ചോദിക്കുക'],
+ ['കടയിലെ ചേച്ചിയോടും ചേട്ടനോടും മാന്യമായി ചോദിക്കുക','എടുത്തുനോക്കിയ സാധനം തിരികെ വെക്കുക','കൂട്ടുകാർ വാങ്ങിയതുകൊണ്ട് മാത്രം വാങ്ങാതിരിക്കുക','ഇഷ്ടമായില്ലെങ്കിൽ “വേണ്ട, താങ്ക്യൂ” എന്ന് പറയാം','ക്യൂ തെറ്റിക്കാതിരിക്കുക'],
+ ['ബില്ലും ബാക്കി പൈസയും നോക്കുക','ബാഗ് പിടിക്കാൻ വീട്ടുകാരെ സഹായിക്കുക']]],
+['trip','ബസ്, ട്രെയിൻ യാത്ര','bus train travel journey',[
+ ['ടിക്കറ്റിനുള്ള ചില്ലറയോ പാസോ കൈയിൽ കരുതുക','ഏത് സ്റ്റോപ്പിൽ ഇറങ്ങണമെന്ന് ഉറപ്പിക്കുക'],
+ ['ഇറങ്ങുന്നവർ ഇറങ്ങിയ ശേഷം കയറുക','പ്രായമായവർക്കും ഗർഭിണികൾക്കും സീറ്റ് കൊടുക്കുക','പാട്ട് ഇയർഫോണിൽ കേൾക്കുക, ചുറ്റും ശ്രദ്ധ വേണം','ആരെങ്കിലും ശല്യപ്പെടുത്തിയാൽ ഉറക്കെ പറയുക, കണ്ടക്ടറെയോ അടുത്തുള്ളവരെയോ വിളിക്കുക'],
+ ['ഇറങ്ങും മുമ്പ് ബാഗും ഫോണും നോക്കുക','എത്തിയെന്ന് വീട്ടിൽ അറിയിക്കുക']]],
+['kin','ബന്ധുവീട്ടിൽ','relatives family uncle aunty ബന്ധുക്കൾ',[
+ ['അവിടെ ആരൊക്കെയുണ്ട് എന്ന് വീട്ടിൽ ചോദിച്ചറിയുക','പറ്റുമെങ്കിൽ ചെറിയൊരു മധുരം കൊണ്ടുപോകുക'],
+ ['കയറുമ്പോൾ തന്നെ എല്ലാവരോടും വിശേഷം ചോദിക്കുക','ഉപ്പൂപ്പയ്ക്കും ഉമ്മൂമ്മയ്ക്കും ഒപ്പം കുറച്ചുനേരം ഇരിക്കുക','കളിക്കാനോ സാധനം എടുക്കാനോ മുമ്പ് അനുവാദം ചോദിക്കുക','കെട്ടിപ്പിടിക്കാൻ ഇഷ്ടമില്ലെങ്കിൽ ചിരിച്ച് സലാം പറഞ്ഞാൽ മതി'],
+ ['കഴിച്ച പാത്രം എടുത്തുവെക്കുക','എല്ലാവരോടും യാത്ര പറഞ്ഞ് ഇറങ്ങുക']]],
+['party','കല്യാണം, ഫംഗ്ഷൻ','wedding function marriage',[
+ ['വസ്ത്രം തലേന്ന് തന്നെ എടുത്തുവെക്കുക','ആരുടെ പരിപാടിയാണെന്ന് അറിഞ്ഞുവെക്കുക'],
+ ['മുതിർന്നവരെ കണ്ടാൽ ആദ്യം അങ്ങോട്ട് സംസാരിക്കുക','വീട്ടുകാരോട് ആശംസ പറയുക','ആവശ്യത്തിന് മാത്രം വിളമ്പിയെടുക്കുക','ചെറിയ കുട്ടികളെയും പ്രായമായവരെയും സഹായിക്കുക'],
+ ['പോകുന്നതിന് മുമ്പ് യാത്ര പറയുക','അനുവാദം ചോദിച്ചിട്ടു മാത്രം മറ്റുള്ളവരുടെ ഫോട്ടോ ഷെയർ ചെയ്യുക']]],
+['stage','സ്റ്റേജിൽ സംസാരിക്കാൻ','stage speech പ്രസംഗം പേടി',[
+ ['ആദ്യത്തെ രണ്ട് വരി നന്നായി പഠിക്കുക','കണ്ണാടിക്കു മുന്നിലോ വീട്ടുകാരുടെ മുന്നിലോ മൂന്നു തവണ പറഞ്ഞുനോക്കുക','പ്രധാന പോയിന്റുകൾ ചെറിയ കാർഡിൽ എഴുതുക'],
+ ['കയറിയ ഉടൻ തുടങ്ങേണ്ട. ഒന്ന് നിന്ന്, ശ്വാസമെടുത്ത്, പുഞ്ചിരിക്കുക','സാധാരണ പറയുന്നതിലും പതുക്കെ പറയുക','മൂന്നു ഭാഗത്തുള്ളവരെയും മാറിമാറി നോക്കുക','മറന്നുപോയാൽ കാർഡ് നോക്കി തുടരുക, സോറി പറയേണ്ട'],
+ ['“നന്ദി” പറഞ്ഞ് സാവധാനം ഇറങ്ങുക','നന്നായ ഒരു കാര്യം ഓർത്തുവെക്കുക']]],
+['school','സ്കൂളിലേക്ക്','school class ക്ലാസ് ടീച്ചർ',[
+ ['ബാഗ് തലേന്ന് രാത്രി ഒരുക്കുക','യൂണിഫോം വൃത്തിയാക്കി വെക്കുക'],
+ ['ടീച്ചറോടും കൂട്ടുകാരോടും ഗുഡ് മോണിങ് പറയുക','സംശയം ചോദിക്കാൻ കൈ ഉയർത്തുക','ഒറ്റയ്ക്കിരിക്കുന്ന ഒരാളോട് സംസാരിക്കുക','ആരെയും കളിയാക്കാതിരിക്കുക'],
+ ['ഇന്ന് പഠിച്ച ഒരു കാര്യം വീട്ടിൽ പറയുക','ഹോംവർക്ക് ആദ്യം തീർക്കുക']]],
+['daily','എന്റെ ദിനചര്യ','daily routine morning ദിവസം',[
+ ['എഴുന്നേറ്റ് കിടക്ക വിരിക്കുക','പല്ലുതേച്ച് കുളിച്ച് ഫ്രഷ് ആകുക','വീട്ടിലെല്ലാവരോടും ചിരിച്ച് സംസാരിച്ച് ദിവസം തുടങ്ങുക'],
+ ['ഒരാളെ ചോദിക്കാതെ സഹായിക്കുക','ഇഷ്ടമുള്ള ഒരു കാര്യം ചെയ്യാൻ സമയം കണ്ടെത്തുക','പ്ലീസ്, താങ്ക്യൂ, സോറി മറക്കാതിരിക്കുക'],
+ ['നാളത്തെ സാധനങ്ങൾ ഒരുക്കിവെക്കുക','ഇന്ന് നടന്ന ഒരു നല്ല കാര്യം ഓർക്കുക','ഫോൺ മാറ്റിവെച്ച് നേരത്തെ ഉറങ്ങുക']]]
+];
+const H=['പോകും മുമ്പ്','അവിടെ എത്തിയാൽ','അതിനു ശേഷം'],HD=['രാവിലെ','പകൽ','രാത്രി'];
+
+// Guides: id, name, search words, [heading, [points]] groups.
+const G=[
+['ready','ഒരുങ്ങാൻ','dress clothes വസ്ത്രം style നടപ്പ് നിൽപ്പ്',[
+ ['ഏത് വസ്ത്രം?',['സിനിമ, ചായ: സുഖമുള്ള കുർത്തിയോ ടീഷർട്ടും ജീൻസും','കല്യാണം: പരമ്പരാഗത വസ്ത്രം, നടക്കാൻ പറ്റുന്ന ചെരിപ്പ്','യാത്ര: അയഞ്ഞ വസ്ത്രം, ഷൂസ്, പോക്കറ്റുള്ള ബാഗ്','സ്റ്റേജ്: വൃത്തിയായി തേച്ചത്, ഇടയ്ക്കിടെ നേരെയാക്കേണ്ടി വരാത്തത്','വിലയോ ബ്രാൻഡോ അല്ല, നിനക്ക് സുഖം തോന്നുന്നതാണ് പ്രധാനം']],
+ ['വൃത്തി',['കുളിച്ച് മുടി ചീകുക','നഖം വെട്ടി വൃത്തിയാക്കുക','പല്ലും നാക്കും തേക്കുക','ടിഷ്യു അല്ലെങ്കിൽ ടവൽ എപ്പോഴും കരുതുക']],
+ ['നിൽപ്പും നടപ്പും',['തല നേരെ, തോൾ അയച്ച് നിൽക്കുക','സ്വന്തം വേഗത്തിൽ, മുന്നോട്ടു നോക്കി നടക്കുക','നടക്കുമ്പോൾ ഫോണിൽ നോക്കാതിരിക്കുക','പുഞ്ചിരിയാണ് ഏറ്റവും നല്ല മേക്കപ്പ്']]]],
+['phone','ഫോൺ മര്യാദ','phone whatsapp call photo ഫോട്ടോ മെസേജ് ഗ്രൂപ്പ്',[
+ ['കോൾ ചെയ്യുമ്പോൾ',['ആദ്യം പേര് പറയുക, “ഇപ്പോൾ സംസാരിക്കാമോ?” എന്ന് ചോദിക്കുക','രാത്രി വൈകി വിളിക്കാതിരിക്കുക','അറിയാത്ത നമ്പർ ആണെങ്കിൽ സ്വന്തം വിവരങ്ങൾ പറയാതിരിക്കുക']],
+ ['WhatsApp',['മറുപടി വൈകിയാൽ വീണ്ടും വീണ്ടും അയയ്ക്കാതിരിക്കുക','ഗ്രൂപ്പിൽ ആരെയും കളിയാക്കാതിരിക്കുക','ദേഷ്യം വന്നാൽ ഉടൻ മറുപടി അയയ്ക്കേണ്ട, പത്ത് മിനിറ്റ് കഴിയട്ടെ','ഉറപ്പില്ലാത്ത വാർത്ത ഫോർവേഡ് ചെയ്യാതിരിക്കുക']],
+ ['ഫോട്ടോ',['മറ്റൊരാളുടെ ഫോട്ടോ ഇടും മുമ്പ് അനുവാദം ചോദിക്കുക','വീട്, സ്കൂൾ യൂണിഫോം, ലൊക്കേഷൻ എന്നിവ കാണുന്ന ഫോട്ടോ പബ്ലിക് ആയി ഇടാതിരിക്കുക','ആരെങ്കിലും സ്വകാര്യ ഫോട്ടോ ചോദിച്ചാൽ അയയ്ക്കരുത്. ഉടൻ വീട്ടിൽ പറയുക, നിന്റെ തെറ്റല്ല']]]],
+['oops','അമളി പറ്റിയാൽ','ചമ്മൽ awkward embarrassed നാണക്കേട് തെറ്റ്',[
+ ['ആദ്യം ഇത് ചെയ്യൂ',['പതുക്കെ ഒരു ശ്വാസം എടുത്തു വിടുക','ചെറുതായി ഒന്ന് ചിരിക്കുക','മറ്റുള്ളവർ ഇത് വേഗം മറക്കും എന്ന് ഓർക്കുക']],
+ ['പേര് മറന്നുപോയാൽ',['“സോറി, പേര് ഒന്നുകൂടി പറയാമോ?” എന്ന് ചിരിച്ചുകൊണ്ട് ചോദിക്കുക']],
+ ['ചായയോ ഭക്ഷണമോ തട്ടിമറിഞ്ഞാൽ',['“അയ്യോ, സോറി!” എന്ന് പറഞ്ഞ് ടിഷ്യു എടുത്ത് തുടയ്ക്കുക','ചൂടുള്ളത് ദേഹത്ത് വീണെങ്കിൽ ഉടൻ മുതിർന്നവരെ വിളിക്കുക']],
+ ['കാൽ തട്ടി വീണാൽ',['വേദനയില്ലെങ്കിൽ എഴുന്നേറ്റ് ചിരിച്ച് നടന്നോളൂ','വേദനയുണ്ടെങ്കിൽ സഹായം ചോദിക്കുക']],
+ ['പറഞ്ഞത് തെറ്റിപ്പോയാൽ',['“ഞാൻ ഉദ്ദേശിച്ചത് അങ്ങനെയല്ല, സോറി” എന്ന് ഒരു തവണ പറഞ്ഞാൽ മതി']],
+ ['തമാശയ്ക്ക് ആരും ചിരിച്ചില്ലെങ്കിൽ',['“ശരി, അത് ഏറ്റില്ല!” എന്ന് പറഞ്ഞ് നീ തന്നെ ചിരിക്കുക']],
+ ['ആരെങ്കിലും കളിയാക്കിയാൽ',['“എനിക്കത് ഇഷ്ടമായില്ല” എന്ന് ശാന്തമായി പറഞ്ഞ് മാറിനിൽക്കുക','ആവർത്തിച്ചാൽ വീട്ടിലോ ടീച്ചറോടോ പറയുക']],
+ ['കൂട്ടത്തിൽ ഒറ്റപ്പെട്ടാൽ',['ഒറ്റയ്ക്കുള്ള മറ്റൊരാളോട് ചെറിയൊരു ചോദ്യം ചോദിച്ചു തുടങ്ങുക','വിഷമം മാറുന്നില്ലെങ്കിൽ വീട്ടിൽ പറയുക']]]]
+];
+const SAFE=[
+ ['പുറത്തു പോകുമ്പോൾ',['എവിടേക്ക്, ആരുടെ കൂടെ, എപ്പോൾ തിരിച്ചെത്തും എന്ന് വീട്ടിൽ പറയുക','ഫോൺ ചാർജ് ചെയ്യുക. വീട്ടിലെ നമ്പർ മനഃപാഠമാക്കുക','പ്ലാൻ മാറിയാൽ ഉടൻ വീട്ടിൽ അറിയിക്കുക','കൂട്ടം തെറ്റിയാൽ ആളുള്ള സ്ഥലത്ത് നിൽക്കുക. യൂണിഫോമിലുള്ള ജീവനക്കാരോട് സഹായം ചോദിക്കുക']],
+ ['അപരിചിതരോടും ഓൺലൈനിലും',['ഫോൺ നമ്പർ, വിലാസം, സ്കൂളിന്റെ പേര്, ഫോട്ടോ എന്നിവ കൊടുക്കരുത്','ഓൺലൈനിൽ മാത്രം അറിയുന്ന ആളെ ഒറ്റയ്ക്ക് കാണാൻ പോകരുത്','“ഇത് വീട്ടിൽ പറയരുത്” എന്ന് ആരെങ്കിലും പറഞ്ഞാൽ, അത് ഉറപ്പായും വീട്ടിൽ പറയുക']],
+ ['അസ്വസ്ഥത തോന്നിയാൽ',['“വേണ്ട, എനിക്കിഷ്ടമല്ല” എന്ന് ഉറക്കെ പറഞ്ഞ് അവിടെ നിന്ന് മാറുക. കാരണം പറയേണ്ടതില്ല','ഉമ്മയോടോ ഉപ്പയോടോ വിശ്വാസമുള്ള മറ്റൊരു മുതിർന്നയാളോടോ ഉടൻ പറയുക','അത് നിന്റെ തെറ്റല്ല. അറിയുന്ന ആളാണെങ്കിലും പറയണം']]];
+const TALK=['പുഞ്ചിരിച്ച് പേര് പറയുക: “ഹായ്, ഞാൻ …”','അവരുടെ പേര് കേട്ടാൽ ഒരിക്കൽ കൂടി പറയുക. എളുപ്പം ഓർമ്മ നിൽക്കും','പറയുന്നതിനെക്കാൾ കൂടുതൽ കേൾക്കുക','അവർ പറഞ്ഞതിൽ നിന്നുതന്നെ അടുത്ത ചോദ്യം ചോദിക്കുക','രൂപത്തെക്കുറിച്ചല്ല, ചെയ്ത കാര്യത്തെക്കുറിച്ച് അഭിനന്ദിക്കുക: “നിന്റെ വര അടിപൊളിയാണ്”'];
+const LINES={
+'കൂട്ടുകാരോട്':['ഈയിടെ കണ്ടതിൽ ഏറ്റവും ഇഷ്ടപ്പെട്ട സിനിമ ഏതാ?','ഇപ്പോൾ ഏത് പാട്ടാണ് എപ്പോഴും കേൾക്കുന്നത്?','ഈ ആഴ്ച നടന്ന ഏറ്റവും രസമുള്ള കാര്യം എന്താ?','ഒരു സ്ഥലത്തേക്ക് യാത്ര പോകാമെങ്കിൽ എവിടെ പോകും?','വളർത്തുമൃഗങ്ങൾ ഉണ്ടോ? പേരെന്താ?'],
+'പുതിയ ആളോട്':['ഹായ്, ഞാൻ ഇവിടെ പുതിയതാ. പേരെന്താ?','ഇവിടെ ആദ്യമായിട്ടാണോ വരുന്നത്?','ഒഴിവുസമയത്ത് എന്ത് ചെയ്യാനാണ് ഇഷ്ടം?','ഏത് വിഷയമാണ് സ്കൂളിൽ കൂടുതൽ ഇഷ്ടം?','നിന്റെ ബാഗ് നല്ല രസമുണ്ട്, എവിടെ നിന്നാ വാങ്ങിയത്?'],
+'മുതിർന്നവരോട്':['സുഖമാണോ? യാത്ര എങ്ങനെ ഉണ്ടായിരുന്നു?','നിങ്ങളുടെ സ്കൂൾ കാലം എങ്ങനെയായിരുന്നു?','ചെറുപ്പത്തിൽ ഏത് കളിയായിരുന്നു ഇഷ്ടം?','ഞാൻ എന്തെങ്കിലും സഹായിക്കണോ?'],
+'യാത്ര പറയാൻ':['സംസാരിച്ചതിൽ സന്തോഷം, പിന്നെ കാണാം!','എനിക്ക് ഇപ്പോൾ പോകണം, നമുക്ക് പിന്നെ സംസാരിക്കാം.','ഇന്ന് നല്ല രസമായിരുന്നു, താങ്ക്യൂ!']};
+// Game: question, options, index of the best option, why.
+const Q=[
+['ചായ കുടിക്കുമ്പോൾ ഒരു കൂട്ടുകാരി മിണ്ടാതെ ഇരിക്കുന്നു.',['അവൾക്ക് താല്പര്യമില്ലെന്ന് കരുതി വിടും','അവളോട് എളുപ്പമുള്ള ഒരു ചോദ്യം ചോദിക്കും','“എന്താ മിണ്ടാത്തത്?” എന്ന് എല്ലാവരും കേൾക്കെ ചോദിക്കും'],1,'ചെറിയൊരു ചോദ്യം അവളെ സംസാരത്തിൽ കൂട്ടും. എല്ലാവരും കേൾക്കെ ചോദിച്ചാൽ അവൾക്ക് കൂടുതൽ ചമ്മൽ തോന്നാം.'],
+['പുതിയ ആൾ പേര് പറഞ്ഞു, പക്ഷേ നീ മറന്നുപോയി.',['“സോറി, പേര് ഒന്നുകൂടി പറയാമോ?” എന്ന് ചോദിക്കും','ഊഹിച്ച് ഒരു പേര് വിളിക്കും','പേര് വിളിക്കാതെ ഒഴിഞ്ഞുമാറും'],0,'വീണ്ടും ചോദിക്കുന്നത് മര്യാദയാണ്. നിനക്ക് അറിയാൻ താല്പര്യമുണ്ടെന്ന് അവർക്ക് മനസ്സിലാകും.'],
+['കൂട്ടുകാർ അവിടെ ഇല്ലാത്ത ഒരാളെ കുറ്റം പറയുന്നു.',['ഒപ്പം കൂടും','ഉച്ചത്തിൽ വഴക്കിടും','“അവൾ ഇവിടെ ഇല്ലല്ലോ, വേറെ കാര്യം പറയാം” എന്ന് പറയും'],2,'ശാന്തമായി വിഷയം മാറ്റുന്നത് ധൈര്യമാണ്. നിന്നെ വിശ്വസിക്കാമെന്ന് എല്ലാവർക്കും തോന്നും.'],
+['തിയേറ്ററിൽ സിനിമ നടക്കുമ്പോൾ ഫോൺ ബെല്ലടിക്കുന്നു.',['അവിടെയിരുന്ന് പതുക്കെ സംസാരിക്കും','ഉടൻ സൈലന്റ് ആക്കും, അത്യാവശ്യമെങ്കിൽ കൂടെയുള്ളവരോട് പറഞ്ഞ് പുറത്തിറങ്ങും','കേട്ടില്ലെന്ന് നടിക്കും'],1,'മറ്റുള്ളവരുടെ സിനിമ മുടങ്ങില്ല. അടുത്ത തവണ കയറുമ്പോൾ തന്നെ സൈലന്റ് ആക്കാം.'],
+['ഓൺലൈൻ ഗെയിമിൽ പരിചയപ്പെട്ട ഒരാൾ ഫോട്ടോ ചോദിക്കുന്നു.',['ഒരെണ്ണം അയച്ചുകൊടുക്കും','അവരുടെ ഫോട്ടോ ആദ്യം ചോദിക്കും','അയയ്ക്കില്ല, ബ്ലോക്ക് ചെയ്ത് വീട്ടിൽ പറയും'],2,'ഓൺലൈനിൽ ആൾ ആരെന്ന് ഉറപ്പിക്കാനാകില്ല. അവർ അയയ്ക്കുന്ന ഫോട്ടോ വ്യാജമാകാം. വീട്ടിൽ പറയുന്നതാണ് സുരക്ഷിതം.'],
+['ബർത്ത്ഡേ പാർട്ടിയിൽ നിനക്ക് ആരെയും അറിയില്ല.',['മൂലയിൽ ഫോൺ നോക്കി ഇരിക്കും','ഒറ്റയ്ക്കുള്ള ഒരാളോട് ഹായ് പറയും','ഉടൻ വീട്ടിൽ പോകും'],1,'ആ ആളും ആരെങ്കിലും സംസാരിക്കാൻ കാത്തിരിക്കുകയാകാം. ഒരു ഹായ് മതി തുടങ്ങാൻ.'],
+['ബസിൽ ഒരാൾ നിന്നെ അസ്വസ്ഥയാക്കുന്ന രീതിയിൽ അടുത്തു നിൽക്കുന്നു.',['ആരും അറിയാതെ സഹിക്കും','ഒന്നും ചെയ്യാനില്ലെന്ന് കരുതും','“മാറി നിൽക്കൂ!” എന്ന് ഉറക്കെ പറഞ്ഞ് കണ്ടക്ടറെ വിളിക്കും'],2,'ഉറക്കെ പറഞ്ഞാൽ ചുറ്റുമുള്ളവർ സഹായിക്കും. പേടിച്ച് പറയാൻ പറ്റിയില്ലെങ്കിലും അത് നിന്റെ തെറ്റല്ല. വീട്ടിൽ പറയുക.'],
+['കൂട്ടുകാരി നിനക്ക് ചേരാത്ത വസ്ത്രമെന്ന് പറഞ്ഞ് കളിയാക്കുന്നു.',['“എനിക്കിത് ഇഷ്ടമാണ്” എന്ന് ചിരിച്ച് പറയും','അവളുടെ വസ്ത്രത്തെ കളിയാക്കും','ഇനി അത് ഇടില്ലെന്ന് തീരുമാനിക്കും'],0,'നിന്റെ ഇഷ്ടത്തിന് മറ്റൊരാളുടെ അനുവാദം വേണ്ട. തിരിച്ചു കളിയാക്കാത്തതും നല്ല ഓറ തന്നെ.'],
+['കൂട്ടുകാർ വീട്ടിൽ പറയാതെ ദൂരെ ഒരിടത്ത് പോകാൻ വിളിക്കുന്നു.',['പോയിട്ട് പിന്നെ പറയും','“വീട്ടിൽ ചോദിക്കട്ടെ, സമ്മതിച്ചാൽ വരാം” എന്ന് പറയും','കള്ളം പറഞ്ഞ് പോകും'],1,'നല്ല കൂട്ടുകാർക്ക് ഇത് മനസ്സിലാകും. നീ എവിടെയാണെന്ന് വീട്ടിൽ എപ്പോഴും അറിയണം.'],
+['സ്റ്റേജിൽ സംസാരിക്കുമ്പോൾ അടുത്ത വരി മറന്നുപോയി.',['ഓടി ഇറങ്ങും','കരയും വരെ ആലോചിക്കും','ഒന്ന് നിന്ന് ശ്വാസമെടുത്ത് കാർഡ് നോക്കി തുടരും'],2,'ചെറിയ നിശ്ശബ്ദത കേൾക്കുന്നവർ ശ്രദ്ധിക്കുക പോലുമില്ല. തുടർന്നാൽ മതി.']];
+const TIPS=['മുറിയിലേക്ക് കയറുമ്പോൾ ആദ്യം പുഞ്ചിരിക്കുക. ബാക്കി എളുപ്പമാകും.','പതുക്കെ, വ്യക്തമായി സംസാരിക്കുക. ആത്മവിശ്വാസം ശബ്ദത്തിൽ കേൾക്കാം.','മറ്റൊരാളെപ്പോലെ ആകേണ്ട. നിന്റെ സ്വന്തം രീതിയാണ് നിന്റെ ഓറ.','തെറ്റ് പറ്റിയാൽ “സോറി” പറയുന്നത് ധൈര്യമാണ്.','എല്ലാവർക്കും നിന്നെ ഇഷ്ടമാകണമെന്നില്ല. അത് സാരമില്ല.','വാക്ക് പറഞ്ഞാൽ പാലിക്കുക. വിശ്വാസമാണ് ഏറ്റവും വലിയ ഓറ.','ഇഷ്ടമില്ലാത്തതിന് “വേണ്ട” എന്ന് ശാന്തമായി പറയാം.','നിന്നെ മറ്റുള്ളവരുമായി താരതമ്യം ചെയ്യേണ്ട. ഇന്നലത്തെ നിന്നെക്കാൾ ഒരു ചുവട് മതി.','അറിയില്ലെങ്കിൽ “പറഞ്ഞുതരാമോ?” എന്ന് ചോദിക്കാൻ മടിക്കേണ്ട.'];
+const CH=['ഇന്ന് ഒരാളെ ആത്മാർത്ഥമായി അഭിനന്ദിക്കുക.','വീട്ടിൽ ആരും പറയാതെ ഒരു ജോലി ചെയ്യുക.','ഇതുവരെ സംസാരിക്കാത്ത ഒരാളോട് ഹായ് പറയുക.','ഭക്ഷണം കഴിക്കുമ്പോൾ ഫോൺ മാറ്റിവെക്കുക.','ഒരാൾ പറയുന്നത് ഇടയ്ക്കു കയറാതെ മുഴുവൻ കേൾക്കുക.','മൂന്നു പേരോട് താങ്ക്യൂ പറയുക.','അഞ്ചു മിനിറ്റ് കണ്ണാടിക്കു മുന്നിൽ സംസാരിച്ചു പരിശീലിക്കുക.','ഉമ്മൂമ്മയെയോ ഉപ്പൂപ്പയെയോ ഒരു ബന്ധുവിനെയോ വിളിച്ച് വിശേഷം ചോദിക്കുക.','ക്ലാസിലോ വീട്ടിലോ ഒരു സംശയം ഉറക്കെ ചോദിക്കുക.','നിനക്ക് നിന്നിൽ ഇഷ്ടമുള്ള മൂന്നു കാര്യം എഴുതുക.'];
+
+const face=(c,b)=>`<circle cx="80" cy="50" r="36" fill="${c}"/>${b}`;
+Object.assign(ART,{
+person:'<path d="M26 24h66q10 0 10 10v22q0 10-10 10H56L40 80V66H26q-10 0-10-10V34q0-10 10-10Z" fill="#fff"/><path d="M82 40h50q10 0 10 10v20q0 10-10 10v13L116 80H82q-10 0-10-10V50q0-10 10-10Z" fill="#e2527c"/><path d="M96 62q10 9 22 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="98" cy="53" r="3.500" fill="#fff"/><circle cx="116" cy="53" r="3.500" fill="#fff"/><path d="M30 38h32M30 50h22" stroke="#7bbfe8" stroke-width="5" stroke-linecap="round"/>',
+party:'<path d="M14 12q66 40 132 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M34 20l14 5-10 13ZM66 29h15l-8 14ZM100 28l15-4-3 16Z" fill="#e2527c"/><path d="M54 92V68h52v24Z" fill="#fff6ea"/><path d="M48 58h64v14H48Z" fill="#e2527c"/><path d="M75 58h10v34H75Z" fill="#ffd84d"/><path d="M80 58c-22-2-20-22 0-6 20-16 22 4 0 6Z" fill="#ffd84d"/>',
+madrasa:'<path d="M104 12a18 18 0 1 0 14 29 15 15 0 1 1-14-29Z" fill="#fff"/><path d="M80 50C64 40 44 40 30 46v36c16-6 34-5 50 5 16-10 34-11 50-5V46c-14-6-34-6-50 4Z" fill="#fff6ea"/><path d="M80 50v37" stroke="#d9b98a" stroke-width="3"/><path d="M42 56q14-3 28 3M42 67q14-3 28 3M90 59q14-6 28-3M90 70q14-6 28-3" stroke="#2f8f79" stroke-width="3" fill="none" stroke-linecap="round"/>',
+back:'<path d="M58 14h44v80H58Z" fill="#9c5a38"/><path d="M65 22h30v28H65ZM65 58h30v28H65Z" fill="#b8734c"/><circle cx="96" cy="56" r="3" fill="#ffd84d"/><path d="M40 94h80" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M118 88c-3-20 22-20 20 0Z" fill="#2fb8a4"/><path d="M24 70q8-14 16 0" fill="none" stroke="#e2527c" stroke-width="5" stroke-linecap="round"/><rect x="18" y="68" width="28" height="22" rx="5" fill="#e2527c"/>',
+study:'<path d="M34 24h62v66H34Z" fill="#fff"/><path d="M34 24h10v66H34Z" fill="#e2527c"/><path d="M54 40h32M54 52h32M54 64h20" stroke="#7bbfe8" stroke-width="4" stroke-linecap="round"/><path d="M92 82l34-46 11 8-34 46-14 5Z" fill="#ffb84d"/><path d="M126 36l6-8 11 8-6 8Z" fill="#ff7d9f"/>',
+sleep:'<path d="M92 10a34 34 0 1 0 30 54A30 30 0 1 1 92 10Z" fill="#fff3b0"/><path d="M36 22l3 8 8 1-6 6 2 8-7-5-7 5 2-8-6-6 8-1ZM126 24l2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z" fill="#fff"/><path d="M34 92q-10-16 8-20 8-14 24-4 18-6 18 12 12 2 8 12Z" fill="#fff"/>',
+tv:'<rect x="26" y="18" width="108" height="62" rx="10" fill="#42315c"/><rect x="33" y="25" width="94" height="48" rx="5" fill="#8fd3f7"/><path d="M72 37l20 12-20 12Z" fill="#fff"/><path d="M58 92l6-12h32l6 12Z" fill="#42315c"/>',
+korean:'<path d="M32 18h96q12 0 12 12v32q0 12-12 12H72L52 90V74H32q-12 0-12-12V30q0-12 12-12Z" fill="#fff"/><text x="80" y="56" text-anchor="middle" font-size="29" font-weight="700" fill="#cf2458" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif">안녕</text>',
+sweet:'<path d="M42 50q-4-14 12-17 4-20 26-18 20-2 26 18 16 3 12 17Z" fill="#fff"/><path d="M62 24q14-10 30 3-3 10-15 8-13 2-15-11Z" fill="#ff8fb0"/><circle cx="82" cy="14" r="8" fill="#d9304f"/><path d="M36 50h88q-4 34-28 36H64Q40 84 36 50Z" fill="#7bcfc0"/><path d="M58 94h44" stroke="#7bcfc0" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="41" r="4" fill="#d9304f"/><circle cx="104" cy="42" r="4" fill="#d9304f"/>',
+sister:'<g fill="#c98a5c"><circle cx="40" cy="27" r="9"/><circle cx="68" cy="27" r="9"/><circle cx="54" cy="42" r="21"/><path d="M30 94q0-32 24-32t24 32Z"/></g><ellipse cx="54" cy="49" rx="9" ry="7" fill="#fff0db"/><circle cx="46" cy="39" r="3" fill="#33191c"/><circle cx="62" cy="39" r="3" fill="#33191c"/><circle cx="54" cy="46" r="3" fill="#33191c"/><g fill="#fff"><circle cx="96" cy="45" r="7"/><circle cx="116" cy="45" r="7"/><circle cx="106" cy="57" r="16"/><path d="M88 94q0-24 18-24t18 24Z"/></g><circle cx="100" cy="55" r="2.500" fill="#33191c"/><circle cx="112" cy="55" r="2.500" fill="#33191c"/><circle cx="106" cy="61" r="2.500" fill="#33191c"/><path d="M80 24c-14-10-6-18 0-12 6-6 14 2 0 12Z" fill="#e2527c"/>',
+pets:'<svg x="14" y="22" width="72" height="72" viewBox="0 0 120 120" style="--h1:#f0b76c"><use href="#ham"/></svg><svg x="76" y="22" width="72" height="72" viewBox="0 0 120 120" style="--h1:#b8aab5"><use href="#ham"/></svg>',
+talk:'<path d="M34 16h92q12 0 12 12v32q0 12-12 12H84L60 90V72H34q-12 0-12-12V28q0-12 12-12Z" fill="#fff"/><circle cx="56" cy="44" r="6" fill="#e2527c"/><circle cx="80" cy="44" r="6" fill="#ffb84d"/><circle cx="104" cy="44" r="6" fill="#2fb8a4"/>',
+game:'<path d="M50 30h60q24 0 28 32c3 24-14 28-24 14l-6-8H52l-6 8C36 90 19 86 22 62q4-32 28-32Z" fill="#fff"/><path d="M54 40v20M44 50h20" stroke="#42315c" stroke-width="6" stroke-linecap="round"/><circle cx="102" cy="44" r="5" fill="#e2527c"/><circle cx="114" cy="54" r="5" fill="#2fb8a4"/>',
+mine:'<path d="M42 12h72q8 0 8 8v64q0 8-8 8H42Z" fill="#e2527c"/><path d="M42 12h12v80H42Z" fill="#b92f59"/><path d="M88 66C62 48 74 32 88 43c14-11 26 5 0 23Z" fill="#fff"/><path d="M104 92v-10h10v18l-5-5-5 5Z" fill="#ffd84d"/>',
+safe:'<path d="M80 8l36 13v25c0 24-16 38-36 46-20-8-36-22-36-46V21Z" fill="#2fb8a4"/><path d="M80 8v84c-20-8-36-22-36-46V21Z" fill="#54cdbb"/><path d="M64 48l12 13 22-25" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'});
+const HUE={cinema:'#a9d8f7',tea:'#ffd9a8',person:'#c5e7ff',place:'#ffdfae',food:'#ffb9c9',bday:'#c8e6ff',shop:'#bfe0fb',trip:'#c9f0dc',kin:'#bfe3fa',party:'#ffc4d5',stage:'#8fb4e8',school:'#ffd0dc',daily:'#ffc7d3',ready:'#ffc4d5',phone:'#ffd98f',oops:'#f7a8bd',madrasa:'#8fd6c0',back:'#ffe2a6',study:'#ffd98f',sleep:'#7f9be0',tv:'#ffc9d8',korean:'#ffb3c9',sweet:'#ffe3a1',sister:'#bfe3fa',pets:'#ffd0dc',talk:'#a9d8f7',game:'#ffb9c9',mine:'#ffe3a1',safe:'#ffd9e3'};
+const art=id=>`<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="${HUE[id]}"/><g fill="#fff" opacity=".45"><circle cx="14" cy="14" r="4"/><circle cx="146" cy="20" r="3"/><circle cx="12" cy="66" r="3"/><circle cx="149" cy="70" r="4"/></g>${ART[id]}</svg>`;
+// Home-life decks: same shape as the places, with their own headings.
+P.push(
+['madrasa','മദ്രസ','madrasa ustad ഉസ്താദ് ഖുർആൻ',[
+ ['അലാറം കേട്ടാൽ ഉടൻ എഴുന്നേൽക്കുക','വുദൂ എടുത്ത് വൃത്തിയായി ഒരുങ്ങുക','മുസ്ഹഫും കിതാബും ബാഗിൽ ഉണ്ടോ എന്ന് നോക്കുക'],
+ ['ഉസ്താദിനോടും കൂട്ടുകാരോടും ആദ്യം സലാം പറയുക','ഓതുമ്പോൾ തിരക്കുകൂട്ടാതെ, വ്യക്തമായി ഓതുക','തെറ്റിയാൽ ചമ്മേണ്ട, തിരുത്തി വീണ്ടും ഓതുക','ചെറിയ കുട്ടികളെ സഹായിക്കുക'],
+ ['ഇന്ന് പഠിച്ചത് നടക്കുമ്പോൾ മനസ്സിൽ ഒന്ന് ഓർക്കുക','സ്കൂൾ ബാഗ് തലേന്ന് ഒരുക്കിയാൽ വന്ന ഉടൻ തിരക്കില്ല','സ്കൂളിൽ പോകും മുമ്പ് നന്നായി പ്രാതൽ കഴിക്കുക']]],
+['back','സ്കൂൾ വിട്ട് വന്നാൽ','after school home വീട്',[
+ ['വീട്ടിൽ കയറുമ്പോൾ സലാം പറയുക','ഷൂസും ബാഗും അതിന്റെ സ്ഥലത്ത് വെക്കുക'],
+ ['കൈയും മുഖവും കഴുകി യൂണിഫോം മാറുക','വെള്ളം കുടിച്ച് എന്തെങ്കിലും കഴിക്കുക','ടിഫിൻ ബോക്സ് അടുക്കളയിൽ വെക്കുക'],
+ ['ഇന്ന് നടന്ന ഒരു കാര്യം ഉമ്മയോടോ ഉപ്പയോടോ പറയുക','അനിയത്തിയോട് അവളുടെ ദിവസം എങ്ങനെയെന്ന് ചോദിക്കുക']],['കയറുമ്പോൾ','ആദ്യത്തെ പത്ത് മിനിറ്റ്','വിശേഷം പറയാം']],
+['study','ഹോംവർക്ക്','homework study പഠനം',[
+ ['ഫോൺ വേറെ മുറിയിൽ വെക്കുക','ഇന്ന് തീർക്കേണ്ടത് മൂന്നു വരിയിൽ എഴുതുക'],
+ ['ഏറ്റവും മടിയുള്ളത് ആദ്യം തീർക്കുക','25 മിനിറ്റ് പഠിച്ച് 5 മിനിറ്റ് വിശ്രമിക്കുക','മനസ്സിലാകാത്തത് അടയാളപ്പെടുത്തി നാളെ ടീച്ചറോട് ചോദിക്കുക'],
+ ['നാളത്തെ മദ്രസ, സ്കൂൾ ബാഗുകൾ രണ്ടും ഒരുക്കുക','തീർന്നാൽ കുറച്ചുനേരം വരയ്ക്കാം']],['തുടങ്ങും മുമ്പ്','പഠിക്കുമ്പോൾ','തീർന്നാൽ']],
+['sleep','ഉറങ്ങും മുമ്പ്','sleep night ഉറക്കം രാത്രി',[
+ ['പല്ലുതേച്ച് മുഖം കഴുകുക','നാളെ രാവിലത്തേക്ക് അലാറം വെക്കുക'],
+ ['ഉറങ്ങുന്നതിന് അര മണിക്കൂർ മുമ്പ് ഫോൺ മാറ്റിവെക്കുക','അനിയത്തിയോട് വഴക്കുണ്ടെങ്കിൽ തീർത്തിട്ട് ഉറങ്ങുക'],
+ ['ഇന്നത്തെ ഒരു നല്ല കാര്യം ഓർക്കുക','ഉറങ്ങാനുള്ള ദുആ ചൊല്ലുക','രാവിലെ നേരത്തെ എഴുന്നേൽക്കണം, അതുകൊണ്ട് നേരത്തെ കിടക്കുക']],['ഒരുക്കം','ശാന്തമാകാൻ','കിടക്കുമ്പോൾ']]);
+const HOMEDECK=['madrasa','back','study','sleep'];
+const SUB={tv:['ടിവി, ഷോർട്സ്, സീരീസ്','tv shorts youtube series timer സീരീസ് യൂട്യൂബ്'],korean:['കൊറിയൻ വാക്കുകൾ','korean bts kpop kdrama ബിടിഎസ്'],sweet:['ഡെസേർട്ട് കോർണർ','dessert sweet recipe മധുരം പാചകം'],sister:['അനിയത്തിയും ഞാനും','sister anger ദേഷ്യം വഴക്ക് സോറി'],pets:['എന്റെ ഹാംസ്റ്റേഴ്സ്','hamster pet ഹാംസ്റ്റർ'],talk:['സംസാരിച്ചു തുടങ്ങാം','talk conversation'],game:['നീ എന്ത് ചെയ്യും?','game quiz ഗെയിം'],mine:['ഡയറിയും ലിസ്റ്റും','diary list mood ഡയറി'],safe:['സുരക്ഷ','safety help സഹായം'],plan:['ഹോംവർക്കും പരീക്ഷയും','homework exam timetable പരീക്ഷ ടൈംടേബിൾ'],ask:['ചോദിക്കാം','ask question ചോദ്യം അറിവ്'],read:['വായിക്കാം','read stories lessons കഥ പാഠം തമാശ joke'],quiz:['ക്വിസ്, പരിശീലനം','quiz maths english science exam പരീക്ഷ കണക്ക്'],brain:['ബ്രെയിൻ ഗെയിംസ്','brain memory games കളി'],wheel:['സമ്മാനചക്രം','spin wheel prize സമ്മാനം'],habit:['ശീലങ്ങൾ, പുസ്തകങ്ങൾ','habit books നിസ്കാരം വായന'],bday:['പിറന്നാളും കത്തുകളും','birthday letter കത്ത്'],parent:['രക്ഷിതാക്കൾക്ക്','parents pin ഉമ്മ ഉപ്പ']};
+Object.assign(ART,{
+ask:'<path d="M80 12c24 0 38 16 38 34 0 14-9 20-15 28-2 3-2 6-2 8H59c0-2 0-5-2-8-6-8-15-14-15-28 0-18 14-34 38-34Z" fill="#fff3b0"/><path d="M62 86h36M66 94h28" stroke="#7b8ea6" stroke-width="6" stroke-linecap="round"/><path d="M70 40q0-12 11-12 11 0 11 10 0 8-11 13v5M81 66v.1" stroke="#cf2458" stroke-width="6" fill="none" stroke-linecap="round"/>',
+read:'<path d="M30 70h100v18H30Z" fill="#2fb8a4"/><path d="M38 50h88v18H38Z" fill="#ffb84d"/><path d="M34 30h84v18H34Z" fill="#e2527c"/><path d="M44 39h30M50 59h34M42 79h40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+quiz:'<rect x="46" y="10" width="68" height="82" rx="8" fill="#fff"/><rect x="66" y="5" width="28" height="12" rx="5" fill="#e2527c"/><path d="M56 34l5 5 9-10M56 54l5 5 9-10M56 74l5 5 9-10" stroke="#2fb8a4" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 36h26M78 56h26M78 76h18" stroke="#9db4d0" stroke-width="5" stroke-linecap="round"/>',
+brain:'<g stroke="#fff" stroke-width="4"><rect x="34" y="18" width="40" height="40" rx="8" fill="#e2527c"/><rect x="86" y="18" width="40" height="40" rx="8" fill="#ffd84d"/><rect x="34" y="54" width="40" height="40" rx="8" fill="#ffd84d"/><rect x="86" y="54" width="40" height="40" rx="8" fill="#2fb8a4"/></g><path d="M54 46c-14-9-7-18 0-12 7-6 14 3 0 12ZM106 82c-14-9-7-18 0-12 7-6 14 3 0 12Z" fill="#fff"/>',
+wheel:'<circle cx="80" cy="54" r="40" fill="#fff"/><g stroke="#fff" stroke-width="2"><path d="M80 54V18a36 36 0 0 1 31 18Z" fill="#e2527c"/><path d="M80 54l31-18a36 36 0 0 1 0 36Z" fill="#ffd84d"/><path d="M80 54l31 18a36 36 0 0 1-31 18Z" fill="#2fb8a4"/><path d="M80 54v36a36 36 0 0 1-31-18Z" fill="#7bbfe8"/><path d="M80 54L49 72a36 36 0 0 1 0-36Z" fill="#ffb84d"/><path d="M80 54L49 36a36 36 0 0 1 31-18Z" fill="#c9a4e8"/></g><circle cx="80" cy="54" r="8" fill="#fff"/><path d="M71 5h18l-9 16Z" fill="#cf2458"/>',
+habit:'<rect x="34" y="20" width="92" height="72" rx="10" fill="#fff"/><path d="M34 40V30q0-10 10-10h72q10 0 10 10v10Z" fill="#e2527c"/><path d="M56 12v14M104 12v14" stroke="#42315c" stroke-width="6" stroke-linecap="round"/><g fill="#2fb8a4"><circle cx="52" cy="54" r="7"/><circle cx="71" cy="54" r="7"/><circle cx="90" cy="54" r="7"/><circle cx="109" cy="54" r="7"/><circle cx="52" cy="76" r="7"/></g><g fill="#dbe6f3"><circle cx="71" cy="76" r="7"/><circle cx="90" cy="76" r="7"/><circle cx="109" cy="76" r="7"/></g>',
+parent:'<path d="M56 46V32a24 24 0 0 1 48 0v14" fill="none" stroke="#fff" stroke-width="9"/><rect x="42" y="44" width="76" height="48" rx="11" fill="#e2527c"/><circle cx="80" cy="64" r="8" fill="#fff"/><path d="M80 66v13" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'});
+ART.plan='<rect x="40" y="14" width="80" height="78" rx="9" fill="#fff"/><path d="M40 32V23q0-9 9-9h62q9 0 9 9v9Z" fill="#3b82e0"/><rect x="52" y="44" width="12" height="12" rx="3" fill="#2fb8a4"/><rect x="52" y="66" width="12" height="12" rx="3" fill="#ffd84d"/><path d="M74 50h34M74 72h26" stroke="#9db4d0" stroke-width="6" stroke-linecap="round"/>';HUE.plan='#ffd0dc';
+Object.assign(HUE,{ask:'#a9d8f7',read:'#ffe3a1',quiz:'#bfe3fa',brain:'#ffc9d8',wheel:'#c8e6ff',habit:'#ffe3a1',parent:'#c9f0dc'});
+const K=window.KNOW||{items:[],les:{},pr:{},jokes:[],sc:[]};
+K.sc.forEach(s=>Q.push(s));
+const TPC={world:'ലോകം',india:'ഇന്ത്യ',kerala:'കേരളം',science:'ശാസ്ത്രം',nature:'പ്രകൃതി',why:'എന്തുകൊണ്ട്?',music:'BTS, സംഗീതം',asia:'കൊറിയ, ജപ്പാൻ',islam:'ഇസ്ലാം',history:'ചരിത്രം',body:'ശരീരം',mind:'മനസ്സ്',family:'കുടുംബം',life:'ജീവിതം',art:'കല, ഭാഷ'};
+const LT={stories:'കഥകൾ',life:'ജീവിത കഴിവുകൾ',money:'പണം',creative:'ക്രിയേറ്റീവ്',science:'ശാസ്ത്രം',world:'ലോകം',words:'ഇംഗ്ലീഷ്',brain:'കണക്കും ബുദ്ധിയും',coding:'കോഡിങ്',sports:'കായികം',news:'അറിവ്',challenge:'ചലഞ്ചുകൾ'};
+const LEARN=['ask','read','quiz','brain'],MYX=['habit','wheel','bday'];
+const PROM=['മഴ പെയ്യുന്ന ഒരു വൈകുന്നേരം','നിന്റെ സ്വപ്നത്തിലെ വീട്','കായലിലെ ഹൗസ്ബോട്ട്','ചായ കുടിക്കുന്ന പൂച്ച','നൃത്തം ചെയ്യുന്ന മയിൽ','നിന്റെ ജനലിലൂടെ കാണുന്ന കാഴ്ച','രാത്രിയിലെ വിളക്കുമാടം','രണ്ട് ഹാംസ്റ്റർമാരുടെ സാഹസികയാത്ര','നിറയെ മിന്നാമിനുങ്ങുള്ള ഒരു കുപ്പി','അനിയത്തിയും നീയും സൂപ്പർഹീറോകളായി','പുസ്തകം വായിക്കുന്ന പെൺകുട്ടി','നാണക്കാരനായ ഡ്രാഗൺ','ഇഷ്ടമുള്ള ഡെസേർട്ട് ഒരു വീടായാൽ','വട്ടങ്ങൾ മാത്രം കൊണ്ടൊരു പാറ്റേൺ','മഴക്കുട പിടിച്ച തവള','നിന്റെ സ്വന്തം ഫോട്ടോകാർഡ് ഡിസൈൻ','കടലിനടിയിലെ സ്കൂൾ','ഉറക്കം തൂങ്ങുന്ന മൂങ്ങ','ഭാവിയിലെ നഗരം','ഇന്നത്തെ ദിവസം കുഞ്ഞു ഡൂഡിലുകളായി'];
+// Drawing models: name, level, [what to draw, line art on a 240 x 320 sheet] for each step.
+const mir=s=>s+`<g transform="translate(240 0) scale(-1 1)">${s}</g>`,dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
+const REF=[
+['ഹാംസ്റ്റർ','എളുപ്പം',[['ഒരു വലിയ മുട്ട പോലെ ശരീരം വരയ്ക്കുക','<path d="M120 90c60 0 82 45 82 95s-30 75-82 75-82-25-82-75 22-95 82-95Z"/>'],['മുകളിൽ രണ്ട് ഉരുണ്ട ചെവി',mir('<path d="M52 122C34 100 52 72 76 78q12 3 16 16M62 108q-4-14 14-16"/>')],['കണ്ണുകളും കുഞ്ഞു മൂക്കും',dot(88,150,8)+dot(152,150,8)+'<path d="M114 164h12l-6 7Z" fill="currentColor"/>'],['ചിരിക്കുന്ന വായും കവിളും','<path d="M120 171v6M106 177q7 10 14 0 7 10 14 0"/>'+mir('<ellipse cx="64" cy="174" rx="11" ry="7"/>')],['കുഞ്ഞു കൈകളും കൈയിൽ ഒരു വിത്തും',mir('<path d="M88 216q8-18 24-6"/>')+'<path d="M120 194q14 16 0 34-14-18 0-34Z"/>'],['കാലുകളും വയറിന്റെ വരയും',mir('<path d="M70 256q16-20 36 3M60 208q2 26 16 38"/>')]]],
+['ചന്ദ്രനും മേഘവും','എളുപ്പം',[['വളഞ്ഞ ചന്ദ്രക്കല','<path d="M150 60a80 80 0 1 0 44 130 70 70 0 1 1-44-130Z"/>'],['താഴെ പഞ്ഞി പോലെ മേഘം','<path d="M52 276q-26-4-20-26 6-16 24-14 6-26 34-22 20 2 26 18 24-10 34 10 24-4 26 16 0 18-22 18Z"/>'],['ഉറങ്ങുന്ന കണ്ണും ചിരിയും','<path d="M84 130q8 9 17 2M92 158q10 7 19-3"/>'],['ചുറ്റും നക്ഷത്രങ്ങൾ','<path d="M186 84l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1ZM40 40l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1ZM214 230v14M207 237h14"/>']]],
+['പൂവ്','എളുപ്പം',[['നടുവിൽ ഒരു വട്ടം','<circle cx="120" cy="116" r="20"/>'],['ചുറ്റും ആറ് ഇതളുകൾ',[0,60,120,180,240,300].map(a=>`<ellipse cx="120" cy="69" rx="21" ry="26" transform="rotate(${a} 120 116)"/>`).join('')],['വളഞ്ഞ തണ്ട്','<path d="M119 190q-10 60 1 118"/>'],['രണ്ട് ഇലകൾ','<path d="M115 244q-50-4-64-44 52 0 64 44ZM116 272q48 0 62-42-48-2-62 42Z"/>'],['ഇതളിലും ഇലയിലും ചെറിയ വരകൾ','<path d="M120 60v24M86 98l14 8M154 98l-14 8M86 136l14-8M154 136l-14-8M120 148v22M68 214q24 8 38 24M162 242q-24 8-38 24"/>'+dot(114,112,2)+dot(126,112,2)+dot(120,122,2)]]],
+['ഐസ്ക്രീം','എളുപ്പം',[['മുകളിൽ അരവട്ടം','<path d="M66 150a54 54 0 0 1 108 0"/>'],['താഴെ ഒലിക്കുന്ന അറ്റം','<path d="M66 150c-10 16 10 24 18 8 6 22 22 20 24 2 6 16 22 16 24 0 4 20 20 18 24 0 8 14 28 6 18-10"/>'],['നീണ്ട കോൺ','<path d="M74 168L120 306l46-138"/>'],['കോണിലെ ചെക്ക് വരകൾ',mir('<path d="M84 196l58 44M99 243l29 40M106 168l46 42"/>')],['മുകളിൽ ചെറിയും തരികളും','<circle cx="120" cy="82" r="14"/><path d="M121 68q2-24 24-30M92 124l8-6M116 116l8 5M144 128l6-8M104 142l9 2M134 146l8-4"/>']]],
+['പൂമ്പാറ്റ','ഇടത്തരം',[['നേർത്ത ശരീരവും തലയും','<ellipse cx="120" cy="170" rx="8" ry="48"/><circle cx="120" cy="112" r="10"/>'],['മുകളിലെ വലിയ ചിറകുകൾ',mir('<path d="M112 148C92 74 28 62 24 110c-2 38 40 60 88 54"/>')],['താഴത്തെ ചെറിയ ചിറകുകൾ',mir('<path d="M112 172c-44-4-68 28-56 60 14 30 48 4 58-28"/>')],['തലയിലെ കൊമ്പുകൾ',mir('<path d="M116 103q-4-30-26-36"/>'+dot(89,66,4))],['രണ്ടു വശവും ഒരുപോലെ പാറ്റേൺ',mir('<path d="M104 146C88 104 50 86 42 112c-2 22 26 38 62 40"/><circle cx="62" cy="116" r="9"/><circle cx="84" cy="134" r="5"/><circle cx="78" cy="212" r="9"/>')]]],
+['പൂച്ച','ഇടത്തരം',[['വീതിയുള്ള വട്ടമുഖം','<path d="M120 104c58 0 84 34 84 74s-34 72-84 72-84-32-84-72 26-74 84-74Z"/>'],['കൂർത്ത ചെവികൾ',mir('<path d="M48 134L46 70l50 36M60 118l-2-26 22 16"/>')],['വലിയ കണ്ണുകൾ',mir('<ellipse cx="84" cy="172" rx="15" ry="19"/>')+'<ellipse cx="84" cy="174" rx="8" ry="13" fill="currentColor"/><ellipse cx="156" cy="174" rx="8" ry="13" fill="currentColor"/>'],['മൂക്കും വായും','<path d="M112 196h16l-8 8Z" fill="currentColor"/><path d="M120 204v6M102 210q9 12 18 0 9 12 18 0"/>'],['മീശയും നെറ്റിയിലെ വരകളും',mir('<path d="M62 202l-42-8M62 212l-42 6M106 108l4 22"/>')+'<path d="M120 105v30"/>']]],
+['ബബിൾ ടീ','ഇടത്തരം',[['താഴെ ഇടുങ്ങിയ ഗ്ലാസ്','<path d="M68 116h104l-14 166q-1 10-12 10H94q-11 0-12-10Z"/>'],['ഉരുണ്ട മൂടി','<path d="M60 116q0-10 10-10h100q10 0 10 10ZM76 106q4-38 44-38t44 38"/>'],['ചരിഞ്ഞ സ്ട്രോ','<path d="M126 68L138 22l16 4-13 46"/>'],['ചായയുടെ നിരപ്പും താഴെ മുത്തുകളും','<path d="M71 150q12-9 25 0t25 0 25 0 23 0"/>'+[[96,276],[118,278],[140,276],[106,258],[130,259],[92,242],[148,254]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="9"/>`).join('')],['ക്യൂട്ട് മുഖം',dot(100,190,6)+dot(140,190,6)+'<path d="M112 200q8 9 16 0M86 202h7M147 202h7"/>']]],
+['തെങ്ങ്','ഇടത്തരം',[['അല്പം വളഞ്ഞ തടി, താഴെ വീതി','<path d="M92 296q6-90 36-168M122 296q-2-90 18-166"/>'],['തടിയിലെ വളയങ്ങൾ','<path d="M95 270q14 8 28 0M98 240q12 8 26 0M104 210q10 7 22 0M112 180q8 6 18 0M120 154q7 5 15 0"/>'],['ഫൗണ്ടൻ പോലെ ഓലയുടെ നടുവരകൾ','<path d="M134 128Q90 70 30 104M134 128Q96 110 48 172M134 128Q120 60 84 34M134 128Q152 56 190 40M134 128Q180 76 224 112M134 128Q176 116 206 180"/>'],['ഓലയിൽ തൂവൽ പോലെ ഇലകൾ','<path d="M52 95l-6 18M70 90l-6 20M90 93l-7 20M110 106l-8 18M64 148l12 14M82 132l12 16M104 122l8 14M96 46l-14 10M108 68l-16 8M118 92l-16 6M178 47l12 12M160 68l16 10M148 92l16 8M206 98l4 18M188 91l4 20M168 95l4 20M194 158l-14 10M178 138l-14 12M158 126l-10 12"/>'],['തേങ്ങകളും നിലവും','<circle cx="122" cy="136" r="10"/><circle cx="142" cy="138" r="10"/><circle cx="131" cy="150" r="10"/><path d="M20 298q100-14 200 0"/>']]],
+['കണ്ണ്','പ്രയാസം',[['ബദാം പോലെ കണ്ണിന്റെ ആകൃതി','<path d="M28 168Q116 78 212 160Q124 236 28 168Z"/>'],['നടുവിൽ വട്ടം, മുകൾഭാഗം അല്പം മറയും','<path d="M91 131a40 40 0 1 0 60-3"/>'],['കറുത്ത നടുവും വെളിച്ചപ്പൊട്ടും','<path d="M121 140a19 19 0 1 0 17 11 8 8 0 0 1-17-11Z" fill="currentColor"/>'],['കൺപോളയുടെ മടക്കും പുരികവും','<path d="M34 142Q116 50 210 134M32 92Q108 22 214 76Q112 42 36 100Z"/>'],['പുറത്തേക്ക് വളഞ്ഞ പീലികൾ','<path d="M46 150q-14-8-18-22M64 136q-12-12-14-28M84 125q-8-14-7-28M106 119q-3-14 0-28M130 119q3-14 9-26M152 125q8-12 17-22M174 136q10-10 21-16M194 149q12-7 24-10M80 192l-5 12M106 199l-2 12M134 199l3 12M160 191l6 11"/>'],['കൃഷ്ണമണിയിൽ നേർത്ത വരകൾ, പിന്നെ ഷേഡ്','<path d="M86 160l12 1M90 176l11-5M101 190l8-10M120 196v-12M139 190l-8-10M151 176l-11-5M156 158l-13 2"/>']]],
+['മുഖം','പ്രയാസം',[['താഴെ ഇടുങ്ങിയ മുട്ടയാകൃതി','<path d="M120 52c56 0 76 40 74 92-2 54-38 108-74 108s-72-54-74-108c-2-52 18-92 74-92Z"/>'],['നടുവിൽ മങ്ങിയ വഴികാട്ടി വരകൾ','<path d="M48 152h144M120 54v196" stroke-dasharray="5 7" stroke-width="2"/>'],['കുറുകെയുള്ള വരയിൽ കണ്ണുകൾ, മുകളിൽ പുരികം',mir('<path d="M68 154q18-18 36 0-18 12-36 0M64 134q20-13 40-3"/>')+dot(86,153,6)+dot(154,153,6)],['കണ്ണിനും താടിക്കും ഇടയിൽ മൂക്ക്, അതിനു താഴെ വായ','<path d="M110 196q10 9 20 0M96 220q12-8 24-2 12-6 24 2-24 20-48 0Z"/>'],['കണ്ണിന്റെ നിരപ്പിൽ ചെവികൾ',mir('<path d="M46 144c-20-10-18 36 2 46"/>')],['തലയ്ക്ക് അല്പം പുറത്തായി മുടി','<path d="M44 148C18 70 68 24 120 24s102 46 76 124M50 132q50-20 70-76 22 52 70 76M40 180q-14 60 0 116M200 180q14 60 0 116"/>'],['കഴുത്തും തോളും; പിന്നെ വഴികാട്ടി വരകൾ മായ്ക്കുക','<path d="M94 240v28q-14 16-48 26M146 240v28q14 16 48 26"/>']]]
+];
+const FAV=['korean','tv','pets','sweet','sister'],MORE=['mine','plan',...MYX,...LEARN,'game','talk','safe','ready','phone','oops','parent'];
+const DAY=[['p-madrasa','06:30'],['p-school','09:00'],['p-back','16:00'],['tv','17:00'],['sister','18:00'],['pets','18:45'],['p-study','19:15'],['p-sleep','21:30']];
+const KO=[['안녕하세요','അന്യോങ് ഹസെയോ','നമസ്കാരം, ഹലോ'],['감사합니다','കംസാ ഹംനിദ','നന്ദി'],['미안해요','മിയാൻഹെയോ','സോറി'],['괜찮아요','ക്വെൻചനായോ','കുഴപ്പമില്ല'],['화이팅','ഹ്വായ്തിങ്','ധൈര്യമായി ചെയ്യൂ!'],['대박','ദേബാക്','അടിപൊളി!'],['맛있어요','മഷിസ്സോയോ','നല്ല രുചിയുണ്ട്'],['친구','ചിങ്ഗു','കൂട്ടുകാരി, കൂട്ടുകാരൻ'],['언니','ഒന്നി','ചേച്ചി (പെൺകുട്ടി വിളിക്കുന്നത്)'],['여동생','യോദോങ്സെങ്','അനിയത്തി'],['가족','കജോക്','കുടുംബം'],['학교','ഹാക്ക്യോ','സ്കൂൾ'],['그림','ഗ്രിം','ചിത്രം, വര'],['햄스터','ഹെംസ്റ്റോ','ഹാംസ്റ്റർ'],['잘 자요','ചൽ ജായോ','നന്നായി ഉറങ്ങൂ'],['보라해','ബോറാഹേ','“I purple you”. BTS-ലെ V പറഞ്ഞ് പ്രശസ്തമായ സ്നേഹവാക്ക്']];
+const FANT=['BTS-ന്റെയോ മറ്റു താരങ്ങളുടെയോ പേരിൽ മെസേജ് അയച്ച് പണമോ ഫോട്ടോയോ ചോദിക്കുന്നത് തട്ടിപ്പാണ്. ബ്ലോക്ക് ചെയ്ത് വീട്ടിൽ പറയുക','നിന്റെ ഇഷ്ടതാരത്തെ മറ്റൊരാൾക്ക് ഇഷ്ടമല്ലെങ്കിൽ വഴക്കിടേണ്ട. ഇഷ്ടങ്ങൾ പലതാണ്','കമന്റിൽ ഫോൺ നമ്പറോ സ്കൂളിന്റെ പേരോ എഴുതരുത്','സ്ക്രീനിൽ കാണുന്ന മുഖവും ശരീരവും മേക്കപ്പും എഡിറ്റിങ്ങും കൂടിയതാണ്. അതുമായി സ്വയം താരതമ്യം ചെയ്യേണ്ട','പേടിപ്പിക്കുന്നതോ മോശമോ ആയ വീഡിയോ വന്നാൽ ഉടൻ മാറ്റി വീട്ടിൽ പറയുക'];
+const REC=[
+['ബിസ്കറ്റ് പുഡ്ഡിങ്','അടുപ്പ് വേണ്ട, 15 മിനിറ്റ് + തണുപ്പിക്കൽ',['ബിസ്കറ്റ് പാക്കറ്റ്, വിപ്പിങ് ക്രീം, കണ്ടൻസ്ഡ് മിൽക്, തണുത്ത പാൽ എന്നിവ എടുക്കുക','ക്രീം കട്ടിയാകും വരെ അടിച്ച് കണ്ടൻസ്ഡ് മിൽക് ചേർക്കുക','ബിസ്കറ്റ് പാലിൽ ഒന്ന് മുക്കി പാത്രത്തിൽ നിരത്തുക','മുകളിൽ ക്രീം, പിന്നെ ബിസ്കറ്റ്, അങ്ങനെ മൂന്നു നിര','നാലു മണിക്കൂർ ഫ്രിഡ്ജിൽ വെച്ച്, പൊടിച്ച ബിസ്കറ്റ് വിതറുക']],
+['വീട്ടിലെ ബിങ്സു','കൊറിയൻ പാൽ ഐസ്, ഒരു രാത്രി തണുപ്പിക്കണം',['രണ്ടു കപ്പ് പാലിൽ മൂന്നു സ്പൂൺ കണ്ടൻസ്ഡ് മിൽക് കലക്കുക','സിപ്പ് കവറിൽ പരത്തിയൊഴിച്ച് രാത്രി ഫ്രീസറിൽ വെക്കുക','കവറോടെ ചപ്പാത്തിക്കോൽ കൊണ്ട് പൊടിക്കുക','ബൗളിൽ കൂനയാക്കി മാമ്പഴമോ സ്ട്രോബെറിയോ ഇടുക','മുകളിൽ കണ്ടൻസ്ഡ് മിൽക് ഒഴിച്ച് ഉടൻ കഴിക്കുക']],
+['മാംഗോ കപ്പ്','അടുപ്പ് വേണ്ട, 10 മിനിറ്റ്',['പഴുത്ത മാങ്ങ മുറിക്കുക, പകുതി ഉടച്ചെടുക്കുക','കട്ടത്തൈരിൽ തേൻ ചേർത്ത് ഇളക്കുക','ഗ്ലാസിൽ പൊടിച്ച ബിസ്കറ്റ്, തൈര്, മാങ്ങ എന്നിങ്ങനെ നിരത്തുക','അര മണിക്കൂർ തണുപ്പിക്കുക']],
+['ചോക്കോ ബനാന ബൈറ്റ്സ്','15 മിനിറ്റ് + ഫ്രീസർ',['നേന്ത്രപ്പഴമോ റോബസ്റ്റയോ വട്ടത്തിൽ മുറിക്കുക','ചോക്ലേറ്റ് ചൂടുവെള്ളത്തിനു മുകളിൽ പാത്രം വെച്ച് ഉരുക്കുക, മുതിർന്നവരെ വിളിക്കുക','കഷണങ്ങൾ മുക്കി ബട്ടർ പേപ്പറിൽ വെക്കുക','സ്പ്രിങ്ക്ൾസ് വിതറി രണ്ടു മണിക്കൂർ ഫ്രീസ് ചെയ്യുക']]];
+const SIS={'കളിക്കാം':['പരസ്പരം ചിത്രം വരച്ച് ആരുടേതാണ് കൂടുതൽ തമാശ എന്ന് നോക്കാം','തലയണ കൊണ്ട് കോട്ട പണിയാം','ഒരാൾ അഭിനയിച്ച് മറ്റേയാൾ സിനിമ ഊഹിക്കാം','ഒരുമിച്ച് ഹാംസ്റ്ററിന് പേപ്പർ റോൾ കൊണ്ട് ടണൽ ഉണ്ടാക്കാം','ഇഷ്ടമുള്ള പാട്ടിന് ഡാൻസ് സ്റ്റെപ്പ് ഉണ്ടാക്കാം','ഒരു വാക്ക് വീതം പറഞ്ഞ് കഥ ഉണ്ടാക്കാം'],'വഴക്കായോ':['“നീ എപ്പോഴും ഇങ്ങനെയാ” എന്നതിനു പകരം “എന്റെ സാധനം എടുത്തപ്പോൾ എനിക്ക് വിഷമമായി” എന്ന് പറയൂ','ഒരേ സാധനം വേണോ? പത്ത് മിനിറ്റ് വീതം, ടൈമർ വെച്ച്','കൈ ഉയർത്താൻ തോന്നിയാൽ ആദ്യം മുറി മാറുക','രണ്ടുപേർക്കും പറ്റുന്നില്ലെങ്കിൽ ഉമ്മയെയോ ഉപ്പയെയോ വിളിക്കാം'],'സോറി പറയാം':['“ഞാൻ ഒച്ചയിട്ടത് ശരിയായില്ല, സോറി. നമുക്ക് കളിക്കാം?”','ഒരു ചെറിയ കാർഡ് വരച്ചു കൊടുക്കൂ','ഡെസേർട്ടിന്റെ പകുതി കൊടുക്കൂ, വാക്കിനെക്കാൾ വേഗം ഏൽക്കും','“നീ പറ, ഞാൻ കേൾക്കാം” എന്ന് പറഞ്ഞ് മുഴുവൻ കേൾക്കൂ']};
+const SR=['അനിയത്തി നിന്നെ നോക്കിയാണ് പലതും പഠിക്കുന്നത്','ദിവസവും പത്ത് മിനിറ്റ് അവൾക്കു മാത്രമായി കൊടുക്കുക','മറ്റുള്ളവരുടെ മുന്നിൽ അവളെ കളിയാക്കാതിരിക്കുക','ദേഷ്യം വരുന്നത് തെറ്റല്ല, വേദനിപ്പിക്കാതിരുന്നാൽ മതി'];
+const CARE=['വെള്ളം മാറ്റി പുതിയത് നിറച്ചു','ഹാംസ്റ്റർ ഫുഡ് കൊടുത്തു','നനഞ്ഞ ബെഡിങ്ങും ബാക്കി ഭക്ഷണവും മാറ്റി','രണ്ടുപേരും ഉഷാറാണോ എന്ന് നോക്കി','കൂടിന്റെ വാതിൽ അടച്ചെന്ന് ഉറപ്പിച്ചു'];
+const PT=['ഹാംസ്റ്റേഴ്സ് പകൽ ഉറങ്ങും. ഉറങ്ങുമ്പോൾ എടുക്കരുത്, വൈകുന്നേരം കളിക്കാം','രണ്ടുപേരും വഴക്കിടുന്നോ, മുറിവുണ്ടോ? ഉടൻ രണ്ടു കൂട്ടിലാക്കുക. സിറിയൻ ഇനമാണെങ്കിൽ എപ്പോഴും വേറെ വേറെ കൂട് വേണം','തൊടും മുമ്പും ശേഷവും കൈ സോപ്പിട്ട് കഴുകുക','ചോക്ലേറ്റ്, ഉള്ളി, വെളുത്തുള്ളി, നാരങ്ങ, ഓറഞ്ച് എന്നിവ കൊടുക്കരുത്','വെള്ളത്തിൽ കുളിപ്പിക്കരുത്','നിലത്തിരുന്ന് എടുക്കുക, വീണാൽ പരിക്കേൽക്കും','വെയിലും AC കാറ്റും നേരിട്ട് അടിക്കാത്ത സ്ഥലത്ത് കൂട് വെക്കുക','തിന്നാതിരിക്കുക, വാലിനടുത്ത് നനവ്, അനക്കമില്ലായ്മ എന്നിവ കണ്ടാൽ അന്നുതന്നെ വെറ്ററിനറി ഡോക്ടറെ കാണിക്കുക'];
+const mf=(c,e)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${c}"/><g fill="none" stroke="#42172c" stroke-width="3.500" stroke-linecap="round">${e}</g></svg>`;
+const MOOD=[['ഹാപ്പി',mf('#ffdc5e','<path d="M18 25q4-5 8 0M34 25q4-5 8 0M18 35q12 13 24 0"/>'),'അടിപൊളി! ഈ സന്തോഷം അനിയത്തിക്കും കൊടുക്കൂ.','mine','ഡയറിയിൽ എഴുതാം'],['ഓക്കെ',mf('#a9e3c8','<path d="M21 25v1M39 25v1M21 38h18"/>'),'സാധാരണ ദിവസവും നല്ല ദിവസമാണ്. കുറച്ചുനേരം വരച്ചാലോ?','studio','വരയ്ക്കാം'],['വിഷമം',mf('#9fd0f5','<path d="M21 26v1M39 26v1M21 41q9-9 18 0"/>'),'വിഷമം തോന്നുന്നത് സാധാരണമാണ്. ഉമ്മയോടോ ഉപ്പയോടോ വിശ്വാസമുള്ള ഒരാളോടോ ഇപ്പോൾ തന്നെ പറയൂ. ഒറ്റയ്ക്ക് സഹിക്കേണ്ട.','safe','സഹായം വേണം'],['ദേഷ്യം',mf('#ff9a8f','<path d="M17 21l9 4M43 21l-9 4M21 41q9-7 18 0"/>'),'ആദ്യം ഒരു മിനിറ്റ് ശ്വസിക്കാം, എന്നിട്ട് സംസാരിക്കാം.','sister','ശ്വസിക്കാം'],['ക്ഷീണം',mf('#d8c8e8','<path d="M17 27h9M34 27h9M25 40q5-5 10 0"/>'),'രാവിലെ മുതൽ ഓട്ടമല്ലേ! വെള്ളം കുടിച്ച് അൽപം വിശ്രമിക്കൂ.','p-sleep','ഉറങ്ങും മുമ്പ്']];
+
+const key=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
+const d=new Date(),day=key(d),dn=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=load('aura1',{});if(S.day!==day||!S.t)S={day,at:'cinema',t:{}};
+const M=Object.assign({own:[],dia:[],ch:{},mood:{},st:{},ser:[],time:{},nick:'',pet:['',''],th:'pink'},load('aura2',{}));
+const saveS=()=>put('aura1',S),saveM=()=>put('aura2',M);
+const li=a=>a.map(x=>`<li>${x}</li>`).join(''),groups=a=>a.map(g=>`<h2>${g[0]}</h2><ul class="list">${li(g[1])}</ul>`).join('');
+const nameOf=h=>h.startsWith('p-')?P.find(p=>p[0]===h.slice(2))[1]:SUB[h]?SUB[h][0]:G.find(g=>g[0]===h)[1];
+const tile=(h,n)=>`<a class="pc" href="#${h}">${art(h.replace('p-',''))}<span class="f">${n||nameOf(h)}</span></a>`;
+$('places').innerHTML=P.filter(p=>!HOMEDECK.includes(p[0])).map(p=>tile('p-'+p[0])).join('');
+$('favs').innerHTML=FAV.map(h=>tile(h)).join('');$('learn').innerHTML=LEARN.map(h=>tile(h)).join('');$('mores').innerHTML=MORE.map(h=>tile(h)).join('');
+$('sf').innerHTML=groups(SAFE);$('tk').innerHTML=li(TALK);$('fan').innerHTML=li(FANT);$('sr').innerHTML=li(SR);$('pt').innerHTML=li(PT);
+document.querySelectorAll('[data-back]').forEach(e=>e.innerHTML='<button class="back" type="button" aria-label="തിരികെ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:26px"></h1>');
+let undoF=null,tm0;const toast=(s,f)=>{undoF=f;$('tt').textContent=s;$('undo').hidden=!f;$('toast').hidden=false;clearTimeout(tm0);tm0=setTimeout(()=>$('toast').hidden=true,6000)};
+$('undo').onclick=()=>{undoF?.();$('toast').hidden=true};
+
+// Greeting, now, mood, challenge
+const hi=()=>{const h=new Date().getHours();$('hi').textContent=(M.nick?M.nick+', ':'')+(h<4?'ഉറങ്ങിയില്ലേ?':h<12?'സുപ്രഭാതം!':h<16?'ഹായ്!':h<20?'നല്ല സായാഹ്നം!':'ശുഭരാത്രി!')};
+$('tip').textContent=TIPS[dn%TIPS.length];$('ch').textContent=CH[dn%CH.length];
+const chd=()=>{$('chb').textContent=M.ch[day]?'ചെയ്തു! അടിപൊളി':'ഞാൻ ചെയ്തു';$('chb').setAttribute('aria-pressed',!!M.ch[day])};chd();
+$('chb').onclick=()=>{M.ch[day]?delete M.ch[day]:M.ch[day]=1;saveM();chd()};
+const t12=t=>{const[a,b]=t.split(':');return (a%12||12)+':'+b+(a<12?' രാവിലെ':a<16?' ഉച്ച':a<19?' വൈകിട്ട്':' രാത്രി')};
+const plan=()=>DAY.map(([h,t])=>[h,M.time[h]||t]).filter(x=>!(M.off===day&&(x[0]==='p-madrasa'||x[0]==='p-school'||x[0]==='p-back'))).sort((a,b)=>a[1]<b[1]?-1:1);
+const DT={tv:'ആദ്യം ടൈമർ വെക്കൂ, എന്നിട്ട് കാണാം',sister:'കളി, ചിരി, പിന്നെ ഇത്തിരി ദേഷ്യവും',pets:'വെള്ളവും ഭക്ഷണവും നോക്കാം'};
+const sub=h=>{if(h==='pets'){const n=(S.t.pets||[]).length;return n?`${n} / ${CARE.length} ചെയ്തു`:DT.pets}if(DT[h])return DT[h];const p=P.find(x=>'p-'+x[0]===h),n=(S.t[p[0]]||[]).length;return n?`${n} / ${p[3].flat().length} ടിക്ക് ചെയ്തു`:p[3][0][0]};
+const dayv=()=>{hi();const L=plan(),n=new Date(),c=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');let i=L.findLastIndex?L.findLastIndex(x=>x[1]<=c):L.filter(x=>x[1]<=c).length-1;
+ const k=i<0?0:i,o=L[k];$('now').href='#'+o[0];$('now').innerHTML=art(o[0].replace('p-',''))+`<span><small>${i<0?'ഇനി വരുന്നത്, '+t12(o[1]):'ഇപ്പോൾ'}</small><span class="f">${nameOf(o[0])}</span><small>${sub(o[0])}</small></span>`;
+ $('days').innerHTML=L.map((x,j)=>`<a class="dr ${j===i?'on':''}" href="#${x[0]}"><b>${t12(x[1])}</b>${art(x[0].replace('p-',''))}<span><span class="f">${nameOf(x[0])}</span><small>${sub(x[0])}</small></span></a>`).join('');
+ $('off').textContent=M.off===day?'ഇന്ന് അവധിയല്ല':'ഇന്ന് അവധിയാണ്';
+ $('book').innerHTML=P.map(p=>`<div role="img" aria-label="${p[1]}${M.st[p[0]]?', കിട്ടി':', കിട്ടിയിട്ടില്ല'}">${art(p[0]).replace('<svg ',`<svg class="${M.st[p[0]]?'':'no'}" `)}</div>`).join('')};
+$('times').innerHTML=DAY.map(([h,t])=>`<label for="t-${h}">${nameOf(h)}<input class="field" type="time" id="t-${h}" value="${M.time[h]||t}"></label>`).join('');
+$('times').onchange=e=>{const h=e.target.id.slice(2);if(/^\d\d:\d\d/.test(e.target.value))M.time[h]=e.target.value;else delete M.time[h];saveM();dayv()};
+$('et').onclick=()=>{const b=$('times');b.hidden=!b.hidden;$('et').setAttribute('aria-expanded',!b.hidden)};
+$('off').onclick=()=>{M.off=M.off===day?'':day;saveM();dayv()};
+setInterval(()=>{if(!$('v-home').hidden||!$('v-day').hidden)dayv()},60000);
+const moodv=()=>{const m=M.mood[day];$('moods').innerHTML=MOOD.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${m===i}">${x[1]}${x[0]}</button>`).join('');$('ms').hidden=m==null;if(m!=null)$('ms').innerHTML=`${MOOD[m][2]} <a href="#${MOOD[m][3]}">${MOOD[m][4]}</a>`;
+ $('wk').innerHTML=[6,5,4,3,2,1,0].map(b=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-b),q=M.mood[key(x)];return `<div style="width:42px;text-align:center;font-size:14px" aria-label="${x.getDate()}, ${q==null?'ഇല്ല':MOOD[q][0]}">${q==null?'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" opacity=".3" stroke-width="3" stroke-dasharray="6 6"/></svg>':MOOD[q][1]}${x.getDate()}</div>`}).join('')};moodv();
+$('moods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;M.mood[day]===i?delete M.mood[day]:M.mood[day]=i;saveM();moodv();$('moods').children[i].focus({preventScroll:true})};
+
+// Search: chillu letters and viramas are folded so that word endings still match.
+const fold=s=>s.toLowerCase().replace(/[ൽൻർൾൺ]/g,c=>({'ൽ':'ല','ൻ':'ന','ർ':'ര','ൾ':'ള','ൺ':'ണ'})[c]).replace(/[്\u200c\u200d“”.,?!:]/g,'');
+const IX=[];
+P.forEach(p=>{IX.push([p[1],'സന്ദർഭം','p-'+p[0],p[2]]);p[3].flat().forEach(t=>IX.push([t,p[1],'p-'+p[0],'']))});
+Object.entries(SUB).forEach(([h,x])=>IX.push([x[0],'ഭാഗം',h,x[1]]));
+G.forEach(g=>{IX.push([g[1],'ഗൈഡ്',g[0],g[2]]);g[3].forEach(x=>x[1].forEach(t=>IX.push([t,g[1]+' · '+x[0],g[0],''])))});
+SAFE.forEach(x=>x[1].forEach(t=>IX.push([t,'സുരക്ഷ · '+x[0],'safe',''])));
+[[TALK,'talk'],[FANT,'tv'],[PT,'pets'],[SR,'sister']].forEach(([a,h])=>a.forEach(t=>IX.push([t,SUB[h][0],h,''])));REC.forEach(r=>IX.push([r[0],SUB.sweet[0],'sweet','']));
+IX.forEach(x=>x.push(fold(x[0]+' '+x[1]+' '+x[3])));
+const find=()=>{const w=fold($('q').value).split(/\s+/).filter(Boolean);if(!w.length){$('hits').innerHTML='';return}
+ const r=IX.filter(x=>w.every(k=>x[4].includes(k))).slice(0,12);$('hits').innerHTML=r.length?r.map(x=>`<li><a href="#${x[2]}"><small>${x[1]}</small>${x[0]}</a></li>`).join(''):'<li>ഒന്നും കിട്ടിയില്ല. ചെറിയ ഒരു വാക്ക് മാത്രം എഴുതി നോക്കൂ.</li>'};
+$('q').oninput=find;
+
+// Swipe deck
+$('sps').innerHTML=[...Array(12)].map((_,i)=>{const a=i/12*6.283;return `<svg class="sp" viewBox="0 0 60 60" style="--x:${Math.round(Math.cos(a)*165)}px;--y:${Math.round(Math.sin(a)*105)}px"><use href="#${i%2?'star':'heart'}"/></svg>`}).join('');
+const D=$('deck');let cur=null,tips=[],at=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=(i,now)=>D.scrollTo({left:Math.max(0,Math.min(tips.length,i))*D.clientWidth,behavior:now||calm?'instant':'smooth'});
+const mark=()=>{const on=S.t[cur[0]]||[],n=tips.filter(t=>on.includes(t.k)).length,f=n/tips.length;
+ $('aura').style.transform=`scale(${.5+.6*f})`;$('aura').style.opacity=.4+.6*f;
+ $('dots').innerHTML=tips.map((t,i)=>`<i class="${on.includes(t.k)?'on':''} ${i===at?'cur':''}"></i>`).join('');
+ D.querySelectorAll('[data-k]').forEach(b=>{const y=on.includes(b.dataset.k);b.setAttribute('aria-pressed',y);b.textContent=y?'ശരി, ഓർത്തു':'ഓക്കെ, ചെയ്യാം'});
+ $('full').innerHTML=tips.map(t=>`<li class="${on.includes(t.k)?'ok':''}">${t.s}</li>`).join('');
+ if(n===tips.length&&!M.st[cur[0]]){M.st[cur[0]]=1;saveM();toast('പുതിയ സ്റ്റിക്കർ കിട്ടി!')}
+ $('fin').textContent=n===tips.length?'സൂപ്പർ! ഓറ മുഴുവനായി തിളങ്ങുന്നു. സ്റ്റിക്കർ നിന്റെ ബുക്കിലുണ്ട്.':n?'കൊള്ളാം! ഇത്രയും ഓർത്താൽ തന്നെ നല്ല തിളക്കമാണ്.':'എല്ലാം വായിച്ചല്ലോ, ഇനി ധൈര്യമായി മുന്നോട്ട്!';
+ $('pv').disabled=at===0;$('pv').style.opacity=at?1:.4;$('nx').style.visibility=at>=tips.length?'hidden':'visible'};
+const open=id=>{cur=P.find(p=>p[0]===id);at=0;S.at=id;const h=cur[4]||(id==='daily'?HD:H);tips=cur[3].flatMap((g,i)=>g.map((s,j)=>({s,k:i+'-'+j,h:h[i]})));
+ D.innerHTML=tips.map(t=>`<div class="sl"><div><small>${t.h}</small><p class="f">${t.s}</p><button class="btn" type="button" data-k="${t.k}"></button></div></div>`).join('')+'<div class="sl"><div><small>തയ്യാറായി</small><p class="f" id="fin"></p><button class="btn" type="button" id="rs">വീണ്ടും തുടങ്ങാം</button></div></div>';mark();go(0,1)};
+D.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rs'){delete S.t[cur[0]];saveS();mark();go(0);return}
+ const a=S.t[cur[0]]=S.t[cur[0]]||[],i=a.indexOf(b.dataset.k);
+ if(i>=0)a.splice(i,1);else{a.push(b.dataset.k);const s=$('stage');s.classList.remove('pop');s.getBoundingClientRect();s.classList.add('pop');const n=at,c=cur;setTimeout(()=>{if(at===n&&cur===c&&!$('v-place').hidden)go(n+1)},900)}
+ saveS();mark()};
+D.onscroll=()=>{const i=Math.round(D.scrollLeft/D.clientWidth);if(D.clientWidth&&i!==at){at=i;mark()}};
+D.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();go(at+k)}};
+$('pv').onclick=()=>go(at-1);$('nx').onclick=()=>go(at+1);
+addEventListener('resize',()=>{if(cur&&!$('v-place').hidden)go(at,1)});
+
+// Pictures live in this browser's IndexedDB only; if it is missing they last until the page closes.
+let db=null,pics=[];
+const ready=new Promise(r=>{try{const q=indexedDB.open('aura-pics',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}});
+const dbDo=(m,f)=>new Promise(r=>{if(!db)return r(null);try{const t=db.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>r(q.result??true);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}});
+const HAM='<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="രണ്ട് ഹാംസ്റ്ററുകൾ"><rect width="150" height="200" fill="#bfe5fb"/><circle cx="75" cy="88" r="68" fill="#fff2b3"/><path d="M0 142q75-26 150 0v58H0Z" fill="#ff9fb9"/><g fill="#fff"><path d="M10 40q0-12 12-10 8-12 18 0 12-1 10 10ZM102 26q0-10 10-8 7-10 15 0 10-1 9 8Z"/></g><svg x="2" y="78" width="84" height="84" viewBox="0 0 120 120" style="--h1:#f0b76c"><use href="#ham"/></svg><svg x="66" y="86" width="82" height="82" viewBox="0 0 120 120" style="--h1:#b8aab5"><use href="#ham"/></svg><g fill="#fff" opacity=".7"><circle cx="24" cy="182" r="4"/><circle cx="66" cy="186" r="4"/><circle cx="112" cy="180" r="4"/></g></svg>';
+const place=(im,p)=>{im.style.objectFit=p.fit?'contain':'cover';im.style.objectPosition=im.style.transformOrigin=p.x+'% '+p.y+'%';im.style.transform=`scale(${p.z})`};
+const showPic=()=>{const p=pics.find(x=>x.id===M.pic);document.querySelectorAll('[data-pic]').forEach(e=>{if(!p){e.innerHTML=HAM;return}const im=new Image;im.alt='എന്റെ ചിത്രം';im.src=p.src;place(im,p);e.replaceChildren(im)});
+ $('hamb').hidden=!p;$('alb').innerHTML='';pics.forEach(x=>{const b=document.createElement('button'),im=new Image;b.type='button';b.className=x.id===M.pic?'cur':'';b.setAttribute('aria-label','ചിത്രം ഒതുക്കാം');im.src=x.src;im.alt='';b.append(im);b.onclick=()=>edit(x);$('alb').append(b)});
+ if(!pics.length)$('alb').innerHTML='<p class="note" style="grid-column:1/-1;margin:0">ആൽബം ഒഴിഞ്ഞുകിടക്കുന്നു. കടലാസിൽ വരച്ചതിന്റെ ഫോട്ടോ എടുത്തും ചേർക്കാം.</p>'};
+let E=null;const edit=p=>{E={...p};$('ei').src=p.src;$('ez').value=p.z;$('ef').checked=!!p.fit;place($('ei'),E);$('ed').hidden=false;$('ed').scrollIntoView({block:'center',behavior:calm?'instant':'smooth'})};
+const addPic=async src=>{const p={id:'i'+Date.now(),src,x:50,y:50,z:1,fit:false};pics.unshift(p);const ok=await dbDo('readwrite',s=>s.put(p));if(!ok)$('fm').textContent='ഈ ബ്രൗസറിൽ സൂക്ഷിക്കാൻ കഴിഞ്ഞില്ല. ആപ്പ് അടയ്ക്കുമ്പോൾ ചിത്രം പോകും.';showPic();edit(p)};
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image;
+ im.onload=()=>{const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);addPic(c.toDataURL('image/jpeg',.86))};
+ im.onerror=()=>{URL.revokeObjectURL(u);$('fm').textContent='ഈ ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല. JPG അല്ലെങ്കിൽ PNG ചിത്രം നോക്കൂ.'};im.src=u};
+$('ez').oninput=()=>{E.z=+$('ez').value;place($('ei'),E)};$('ef').onchange=()=>{E.fit=$('ef').checked;place($('ei'),E)};
+let dr=null;const ec=$('ec');ec.onpointerdown=e=>{dr=[e.clientX,e.clientY,E.x,E.y];ec.setPointerCapture(e.pointerId)};
+ec.onpointermove=e=>{if(!dr)return;const c=v=>Math.max(0,Math.min(100,v));E.x=c(dr[2]-(e.clientX-dr[0])/ec.clientWidth*100);E.y=c(dr[3]-(e.clientY-dr[1])/ec.clientHeight*100);place($('ei'),E)};ec.onpointerup=ec.onpointercancel=()=>dr=null;
+$('eok').onclick=()=>{const i=pics.findIndex(x=>x.id===E.id);if(i>=0)pics[i]={...E};M.pic=E.id;saveM();dbDo('readwrite',s=>s.put({...E}));showPic();$('ed').hidden=true;toast('കാർഡിൽ വെച്ചു!')};
+$('ex').onclick=()=>$('ed').hidden=true;
+$('edel').onclick=()=>{const i=pics.findIndex(x=>x.id===E.id),p=pics[i],was=M.pic;if(i<0)return;pics.splice(i,1);if(was===p.id)M.pic='';saveM();dbDo('readwrite',s=>s.delete(p.id));$('ed').hidden=true;showPic();toast('മായ്ച്ചു',()=>{pics.splice(i,0,p);M.pic=was;saveM();dbDo('readwrite',s=>s.put(p));showPic()})};
+$('hamb').onclick=()=>{M.pic='';saveM();showPic()};$('dg').onclick=()=>$('pad').scrollIntoView({behavior:calm?'instant':'smooth'});
+
+// Drawing pad
+const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true}),COL=['#2b1a24','#ffffff','#e23b5f','#ff8fb0','#ff9a3d','#ffd84d','#3fae6b','#35b9b0','#3b82e0','#8a5cd0','#8b5636','#f3c19c'];
+let col=COL[2],mode='pen',hist=[],pts=null,used=false;const wipe=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,720,960)};wipe();
+$('cols').innerHTML=COL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="നിറം ${c}"></button>`).join('');
+const pt=()=>{$('cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===col&&mode!=='rub'));$('tools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};pt();
+$('cols').onclick=e=>{const b=e.target.closest('button');if(b){col=b.dataset.c;if(mode==='rub')mode='pen';pt()}};$('tools').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;pt()}};
+const snap=()=>{hist.push(cx.getImageData(0,0,720,960));if(hist.length>10)hist.shift()};
+const keep=()=>dbDo('readwrite',s=>used?s.put({id:'draft',src:cv.toDataURL()}):s.delete('draft'));
+const pos=e=>{const r=cv.getBoundingClientRect(),b=5;return[(e.clientX-r.left-b)/(r.width-2*b)*720,(e.clientY-r.top-b)/(r.height-2*b)*960]};
+const seg=(a,m,b)=>{cx.lineCap=cx.lineJoin='round';cx.lineWidth=+$('sz').value;cx.strokeStyle=mode==='rub'?'#fff':col;cx.shadowBlur=mode==='glow'?26:0;cx.shadowColor=col;cx.beginPath();cx.moveTo(...a);cx.quadraticCurveTo(...m,...b);cx.stroke();if(mode==='glow'){cx.shadowBlur=0;cx.strokeStyle='#ffffffb0';cx.lineWidth*=.35;cx.stroke()}cx.shadowBlur=0};
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+cv.onpointerdown=e=>{if(!e.isPrimary)return;e.preventDefault();cv.setPointerCapture(e.pointerId);snap();const p=pos(e);pts=[p,p];seg(p,p,[p[0]+.1,p[1]]);used=true};
+cv.onpointermove=e=>{if(!pts||!e.isPrimary)return;(e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]).forEach(q=>{const p=pos(q),[a,b]=pts;seg(mid(a,b),b,mid(b,p));pts=[b,p]})};
+cv.onpointerup=cv.onpointercancel=()=>{if(pts){pts=null;keep()}};
+$('un').onclick=()=>{const h=hist.pop();if(h){cx.putImageData(h,0,0);keep()}};
+$('cl').onclick=()=>{if(!used)return;snap();wipe();used=false;keep();toast('പുതിയ കടലാസ്',()=>{const h=hist.pop();if(h){cx.putImageData(h,0,0);used=true;keep()}})};
+$('sv').onclick=()=>{if(!used){toast('ആദ്യം എന്തെങ്കിലും വരയ്ക്കൂ');return}addPic(cv.toDataURL('image/jpeg',.9))};
+showPic();
+ready.then(()=>dbDo('readonly',s=>s.getAll())).then(a=>{if(!Array.isArray(a))return;const f=a.find(x=>x.id==='draft');if(f&&!used){const im=new Image;im.onload=()=>{if(!used){cx.drawImage(im,0,0);used=true}};im.src=f.src}pics=pics.concat(a.filter(x=>x.id!=='draft').sort((x,y)=>x.id<y.id?1:-1));showPic()});
+
+// Theme and names
+const TH=[['pink','സ്ട്രോബെറി മിൽക്ക്','#ffc2d4'],['sky','ബ്ലൂ സ്കൈ','#acdcfb'],['choco','ചോക്കോ ക്രീം','#e0b27a'],['night','രാത്രി','#33407a']];
+const th=()=>{document.body.dataset.t=M.th;window.AuriAndroid?.theme(getComputedStyle(document.body).getPropertyValue('--bg').trim(),M.th==='night');$('ths').innerHTML=TH.map(t=>`<button type="button" data-h="${t[0]}" aria-pressed="${t[0]===M.th}"><i style="background:${t[2]}"></i>${t[1]}</button>`).join('')};th();
+$('ths').onclick=e=>{const b=e.target.closest('button');if(b){M.th=b.dataset.h;saveM();th();$('ths').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+const brand=()=>{$('brand').textContent=M.app||'Auri 👧'};$('app').value=M.app||'';brand();$('app').oninput=()=>{M.app=$('app').value.trim();saveM();brand()};
+$('nick').value=M.nick;$('nick').oninput=()=>{M.nick=$('nick').value.trim();saveM();hi()};
+['pet1','pet2'].forEach((i,k)=>{$(i).value=M.pet[k];$(i).oninput=()=>{M.pet[k]=$(i).value.trim();saveM()}});
+
+// Screen timer
+let au=null,done=false;const beep=()=>{try{[0,.35,.7].forEach(t=>{const o=au.createOscillator(),v=au.createGain();o.frequency.value=t?880:660;v.gain.setValueAtTime(.2,au.currentTime+t);v.gain.exponentialRampToValueAtTime(.001,au.currentTime+t+.3);o.connect(v).connect(au.destination);o.start(au.currentTime+t);o.stop(au.currentTime+t+.3)})}catch(e){}};
+const tick=()=>{const l=M.end?Math.max(0,Math.ceil((M.end-Date.now())/1000)):0;$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(M.end&&!l){M.end=0;saveM();done=true;beep();mb();toast('സമയം കഴിഞ്ഞു! ഇനി കണ്ണിന് വിശ്രമം.')}
+ const t=M.end?'ആസ്വദിച്ച് കാണൂ!':done?'സമയം കഴിഞ്ഞു. ഒന്ന് എഴുന്നേറ്റ് നടക്കൂ.':'എത്ര മിനിറ്റ് കാണും?';if($('tm').textContent!==t)$('tm').textContent=t};
+const mb=()=>{$('mins').innerHTML=M.end?'<button type="button" data-n="0">നിർത്താം</button>':[10,15,20,30,45].map(n=>`<button type="button" data-n="${n}">${n} മിനിറ്റ്</button>`).join('')};mb();tick();setInterval(tick,1000);
+$('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;try{au=au||new(window.AudioContext||webkitAudioContext)();au.resume()}catch(x){}M.end=n?Date.now()+n*6e4:0;done=false;saveM();mb();tick()};
+
+// Locked diary. Writing uses a public key, so locking needs no PIN; reading needs the private key, which is stored only
+// encrypted with a key derived from the parent's PIN (and, if the parent allows it, a copy under the child's own PIN).
+const SB=self.crypto?.subtle,b64=u=>{let s='';new Uint8Array(u).forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=n=>crypto.getRandomValues(new Uint8Array(n)),RSA={name:'RSA-OAEP',hash:'SHA-256'};
+const kdf=async(pin,s)=>SB.deriveKey({name:'PBKDF2',salt:s,iterations:400000,hash:'SHA-256'},await SB.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
+const wrap=async(k,pin)=>{const s=rnd(16),i=rnd(12);return{s:b64(s),i:b64(i),c:b64(await SB.wrapKey('pkcs8',k,await kdf(pin,s),{name:'AES-GCM',iv:i}))}};
+const unwrap=async(o,pin)=>{try{return await SB.unwrapKey('pkcs8',un(o.c),await kdf(pin,un(o.s)),{name:'AES-GCM',iv:un(o.i)},RSA,true,['decrypt'])}catch(e){return null}};
+const newKeys=async pin=>{const k=await SB.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);M.key={pub:b64(await SB.exportKey('spki',k.publicKey)),p:await wrap(k.privateKey,pin)};delete M.pin;saveM();return k.privateKey};
+const seal=async s=>{const i=rnd(12),k=await SB.generateKey({name:'AES-GCM',length:256},true,['encrypt']),raw=await SB.exportKey('raw',k);return{i:b64(i),c:b64(await SB.encrypt({name:'AES-GCM',iv:i},k,new TextEncoder().encode(s))),...(M.key?{k:await sealFor(M.key.pub,raw)}:{}),...(M.ck?{q:await sealFor(M.ck.pub,raw)}:{})}};
+const sealFor=async(pub,raw)=>b64(await SB.encrypt(RSA,await SB.importKey('spki',un(pub),RSA,false,['encrypt']),raw));
+// Either PIN can be made first. Whoever opens the diary passes on the keys that the other one still lacks:
+// 'k' is the parent's copy of an entry's key, 'q' is hers.
+const grant=async(k,from='k')=>{const to=from==='k'?'q':'k',P=from==='k'?M.ck:M.key;if(!P)return;for(const o of M.dia)if(o.lk&&o.lk[from]&&!o.lk[to])try{o.lk[to]=await sealFor(P.pub,await SB.decrypt(RSA,k,un(o.lk[from])))}catch(e){}saveM()};
+const herKeys=async pin=>{const k=await SB.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);M.ck={pub:b64(await SB.exportKey('spki',k.publicKey)),p:await wrap(k.privateKey,pin)};M.dia.forEach(o=>{if(o.lk?.k)delete o.lk.q});saveM()};
+const unseal=async(o,k,w='k')=>{try{const a=await SB.importKey('raw',await SB.decrypt(RSA,k,un(o[w])),'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:un(o.i)},a,un(o.c)))}catch(e){return'തുറക്കാൻ കഴിഞ്ഞില്ല.'}};
+// Five wrong PINs in a row close the door for a minute.
+const wait=()=>Math.ceil(((M.stop||0)-Date.now())/1000),wrong=()=>{M.bad=(M.bad||0)+1;if(M.bad>=5){M.bad=0;M.stop=Date.now()+6e4}saveM()},right=()=>{M.bad=0;saveM()};
+let priv=null,plain=new Map,dst='';const DK={star:'<use href="#star"/>',heart:'<use href="#heart"/>',bow:'<use href="#bow" width="60" height="45" y="8"/>',ham:'<use href="#ham" width="60" height="60"/>'},dsv=k=>DK[k]?`<svg viewBox="0 0 60 60" style="--h1:#f0b76c" aria-hidden="true">${DK[k]}</svg>`:'';
+const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const dlv=()=>{const n=M.dia.filter(o=>o.lk).length;$('dl').innerHTML=M.dia.map((o,i)=>{const t=o.lk?plain.get(o):o.s;return`<div class="it"><div><small>${esc(o.w)}${MOOD[o.m]?', '+MOOD[o.m][0]:''}</small>${t==null?`<span class="lk">${LK}പൂട്ടിയിരിക്കുന്നു</span>`:esc(t).replace(/\n/g,'<br>')}<br><button class="shb" type="button" data-sh="${i}" aria-pressed="${!!o.sh}">${o.sh?'വീട്ടിൽ കാണിക്കാൻ വെച്ചു':'ഇത് വീട്ടിൽ കാണിക്കാം'}</button></div>${o.k?`<span style="width:34px">${dsv(o.k)}</span>`:''}${t==null?'':`<button class="del" type="button" data-l="dia" data-i="${i}">മായ്ക്കുക</button>`}</div>`}).join('');
+ $('dn').textContent=!SB?'ഈ ബ്രൗസറിൽ പൂട്ടാൻ കഴിയില്ല.':!M.key&&!M.ck?'ഡയറി പൂട്ടാൻ താഴെ നിന്റെ സ്വന്തം PIN ഉണ്ടാക്കൂ.':!M.key?'പൂട്ടിയത് ഇപ്പോൾ നിന്റെ PIN കൊണ്ട് മാത്രം തുറക്കാം. PIN മറന്നാൽ പൂട്ടിയത് തിരിച്ചുകിട്ടില്ല.':M.ck||M.key.c?'പൂട്ടിയത് നിന്റെ PIN കൊണ്ട് തുറക്കാം.':'നിനക്ക് സ്വന്തം PIN ഇല്ലാത്തതുകൊണ്ട് പൂട്ടിയാൽ പിന്നെ നിനക്ക് തുറക്കാൻ പറ്റില്ല. താഴെ PIN വെച്ചാൽ തുറക്കാം.';
+ $('hpb').hidden=!SB;$('hpol').hidden=!(M.ck||M.key?.c);$('hps').textContent=M.ck||M.key?.c?'PIN മാറ്റാം':'എന്റെ സ്വന്തം PIN വെക്കാം';$('dlock').disabled=!SB;$('dlock').style.opacity=$('dlock').disabled?.45:1;$('dopen').hidden=!n;$('dopen').textContent=priv?'വീണ്ടും പൂട്ടാം':`പൂട്ട് തുറക്കാം (${n})`};
+$('dl').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b)return;const o=M.dia[b.dataset.sh];o.sh=o.sh?0:1;saveM();dlv();$('dl').querySelector(`[data-sh="${b.dataset.sh}"]`).focus({preventScroll:true});toast(o.sh?'രക്ഷിതാക്കളുടെ ഭാഗത്ത് ഇത് കാണും':'കാണിക്കുന്നത് ഒഴിവാക്കി')};
+const shut=()=>{$('hpo').value=$('hp1').value=$('hp2').value='';priv=null;plain=new Map;$('dpf').hidden=true;$('dpin').value='';$('dpm').textContent='';dlv()};
+const DQ=['ഇന്ന് നിന്നെ ചിരിപ്പിച്ചത് എന്താ?','ഇന്ന് ആരോടാണ് നന്ദി പറയാൻ തോന്നിയത്?','ഇന്ന് പുതിയതായി എന്ത് പഠിച്ചു?','അനിയത്തിയുമായി ഇന്ന് എന്തൊക്കെ ഉണ്ടായി?','ഇന്ന് ധൈര്യത്തോടെ ചെയ്ത ഒരു കാര്യം?','നാളെ വ്യത്യസ്തമായി ചെയ്യാൻ തോന്നുന്നത്?','ഇന്ന് ഹാംസ്റ്റേഴ്സ് എന്ത് കുസൃതി കാണിച്ചു?','ഇന്ന് മനസ്സിൽ നിന്ന ഒരു പാട്ടോ സീനോ?','ഇന്ന് ഒരാൾക്ക് ചെയ്തുകൊടുത്ത സഹായം?'];$('dq').textContent='ഇന്നത്തെ ചോദ്യം: '+DQ[dn%DQ.length];
+const dkv=()=>{$('dk').innerHTML=Object.keys(DK).map((k,i)=>`<button type="button" data-s="${k}" aria-pressed="${k===dst}" aria-label="സ്റ്റിക്കർ ${i+1}">${dsv(k)}</button>`).join('')};dkv();
+$('dk').onclick=e=>{const b=e.target.closest('button');if(b){dst=dst===b.dataset.s?'':b.dataset.s;dkv()}};
+// The microphone is not open to this page, so the phone keyboard's own voice typing does the work.
+const APP=window.AuriAndroid,micHelp=$('mic').parentElement.querySelector('details');if(APP)micHelp.hidden=true;
+window.AuriSpeech={onResult:x=>{const t=$('dia'),a=t.selectionStart??t.value.length,v=t.value,p=v.slice(0,a),q=v.slice(t.selectionEnd??a),y=(p&&!/\s$/.test(p)?' ':'')+x.trim()+(q&&!/^\s/.test(q)?' ':'');t.value=(p+y+q).slice(0,6000);t.setSelectionRange(p.length+y.length,p.length+y.length);t.scrollTop=t.scrollHeight;$('mic').textContent='ബാക്കി പറയാം';$('mh').hidden=false;$('mh').textContent='എഴുതി. നിർത്തി നിർത്തി എത്ര വേണമെങ്കിലും പറയാം.'},onError:x=>{if(x==='unavailable'){micHelp.hidden=false;$('mh').hidden=false;$('mh').textContent='ഈ ഫോണിൽ ശബ്ദ സേവനം കിട്ടിയില്ല. കീബോർഡിലെ മൈക്ക് ഉപയോഗിച്ചു നോക്കൂ.'}}};
+$('mic').onclick=()=>{if(APP){APP.startSpeech('ml-IN');return}const t=$('dia');t.focus();t.setSelectionRange(t.value.length,t.value.length);$('mh').hidden=false};
+const keepD=()=>{const s=$('dia').value.trim();if(!s)return false;const n=new Date();M.dia.unshift({s,w:n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear(),m:M.mood[day],k:dst});$('dia').value='';dst='';dkv();star('dia',3);return true};
+$('df').onsubmit=e=>{e.preventDefault();if(keepD()){saveM();dlv()}};
+$('dlock').onclick=async()=>{if(!M.key&&!M.ck){$('hpb').open=true;$('hpm').textContent='ആദ്യം PIN ഉണ്ടാക്കൂ, എന്നിട്ട് പൂട്ടാം. എഴുതിയത് അവിടെത്തന്നെയുണ്ട്.';$('hpb').scrollIntoView({block:'center'});$('hp1').focus({preventScroll:true});return}keepD();const old=M.dia.slice();if(!old.some(o=>!o.lk)){toast('പൂട്ടാൻ പുതിയ എഴുത്തൊന്നുമില്ല');return}saveM();$('dlock').disabled=true;
+ try{M.dia=await Promise.all(old.map(async o=>{if(o.lk)return o;const{s,...x}=o;return{...x,lk:await seal(s)}}));saveM();shut();toast('ഡയറി പൂട്ടി',()=>{M.dia=old;saveM();dlv()})}catch(e){M.dia=old;dlv();toast('പൂട്ടാൻ കഴിഞ്ഞില്ല. എഴുത്ത് സുരക്ഷിതമാണ്.')}};
+$('hpf').onsubmit=async e=>{e.preventDefault();const m=x=>$('hpm').textContent=x,o=$('hpo').value,v=$('hp1').value,c=$('hp2').value;if(!goodPin(v)){m('4 മുതൽ 8 വരെ അക്കം വേണം.');return}if(v!==c){m('രണ്ട് PIN-ഉം ഒരുപോലെയല്ല.');return}
+ if(M.ck||M.key?.c){if(wait()>0){m(`${wait()} സെക്കൻഡ് കഴിഞ്ഞ് ശ്രമിക്കൂ.`);return}m('ഒരു നിമിഷം…');const k=await unwrap(M.ck?M.ck.p:M.key.c,o);if(!k){wrong();m('പഴയ PIN തെറ്റാണ്. മറന്നെങ്കിൽ ഉമ്മയോടോ ഉപ്പയോടോ പറയൂ.');return}right();if(M.ck){M.ck.p=await wrap(k,v);saveM()}else{await herKeys(v);delete M.key.c;await grant(k)}}else{m('ഒരു നിമിഷം…');await herKeys(v)}
+ $('hpo').value=$('hp1').value=$('hp2').value='';$('hpb').open=false;m('');dlv();toast('നിന്റെ PIN വെച്ചു. കൂട്ടുകാരോട് പറയേണ്ട.')};
+$('dopen').onclick=()=>{if(priv){shut();return}$('dpf').hidden=false;$('dpin').focus()};
+$('dpf').onsubmit=async e=>{e.preventDefault();if(wait()>0){$('dpm').textContent=`${wait()} സെക്കൻഡ് കഴിഞ്ഞ് ശ്രമിക്കൂ.`;return}const v=$('dpin').value;$('dpin').value='';$('dpm').textContent='നോക്കുന്നു…';let k=M.key?await unwrap(M.key.p,v):null,w='k';if(!k&&M.ck){k=await unwrap(M.ck.p,v);w='q'}if(!k&&M.key?.c){k=await unwrap(M.key.c,v);w='k';if(k&&!M.ck){await herKeys(v);delete M.key.c}}if(!k){wrong();$('dpm').textContent='PIN തെറ്റാണ്.';return}right();if($('v-mine').hidden||document.hidden)return;
+ await grant(k,w);const m=new Map;let miss=0;for(const o of M.dia)if(o.lk){if(o.lk[w])m.set(o,await unseal(o.lk,k,w));else miss++}if($('v-mine').hidden||document.hidden)return;priv=k;plain=m;$('dpf').hidden=true;$('dpm').textContent=miss?(w==='q'?'PIN വെക്കുന്നതിന് മുമ്പ് പൂട്ടിയവ, രക്ഷിതാവ് ഒരിക്കൽ അവരുടെ ഭാഗം തുറന്നാൽ നിനക്കും കാണാം.':'ചിലത് മകളുടെ PIN കൊണ്ട് ഒരിക്കൽ തുറന്ന ശേഷമേ ഇവിടെ കാണൂ.'):'ഈ പേജ് വിട്ടാൽ തനിയെ പൂട്ടും.';dlv()};
+// Lists that can be edited: own items, series
+const lists=()=>{
+ $('ol').innerHTML=M.own.map((o,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="own-${i}" data-c="${i}" ${o.d?'checked':''}><span>${esc(o.s)}</span></label><button class="del" type="button" data-l="own" data-i="${i}">മായ്ക്കുക</button></div>`).join('')||'<p class="note">ഒന്നും ചേർത്തിട്ടില്ല. ആദ്യത്തെ കാര്യം മുകളിൽ എഴുതൂ.</p>';
+ dlv();
+ $('sl').innerHTML=M.ser.map((o,i)=>`<div class="it"><div>${esc(o.s)}<small>എപ്പിസോഡ് ${+o.e} വരെ കണ്ടു</small></div><span class="ep"><button type="button" data-e="-1" data-i="${i}" aria-label="ഒന്ന് കുറയ്ക്കുക">−</button><button type="button" data-e="1" data-i="${i}" aria-label="ഒന്ന് കൂട്ടുക">+</button></span><button class="del" type="button" data-l="ser" data-i="${i}">മായ്ക്കുക</button></div>`).join('')||'<p class="note">കാണുന്ന സീരീസ് ചേർത്താൽ ഏത് എപ്പിസോഡ് വരെ കണ്ടെന്ന് മറക്കില്ല.</p>'};lists();
+const add=(f,i,fn)=>$(f).onsubmit=e=>{e.preventDefault();const s=$(i).value.trim();if(!s)return;fn(s);$(i).value='';saveM();lists()};
+add('of','own',s=>M.own.push({s,d:0}));add('sf1','ser',s=>M.ser.unshift({s,e:0}));
+$('ol').onchange=e=>{const c=e.target.dataset.c;if(c!=null){M.own[c].d=e.target.checked?1:0;saveM()}};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('.del');if(b){const k=b.dataset.l,i=+b.dataset.i,x=M[k].splice(i,1)[0];saveM();lists();toast('മായ്ച്ചു',()=>{M[k].splice(i,0,x);saveM();lists()})}
+ const p=e.target.closest('[data-e]');if(p){const o=M.ser[p.dataset.i];o.e=Math.max(0,+o.e+ +p.dataset.e);saveM();const q=`[data-e="${p.dataset.e}"][data-i="${p.dataset.i}"]`;lists();document.querySelector(q).focus()}
+ if(e.target.closest('.back'))location.hash=parent(location.hash.slice(1))});
+
+// Korean
+let km='learn',ki=dn%KO.length;const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const kv=()=>{const w=KO[ki];$('km').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===km));$('kw').textContent=w[0];$('kp').textContent=w[1];$('kd').textContent=km==='learn'?w[2]:'ഇതിന്റെ അർത്ഥം എന്താ?';
+ $('kq').innerHTML=km==='learn'?'':shuf([w,...shuf(KO.filter(x=>x!==w)).slice(0,2)]).map(x=>`<button type="button" data-ok="${x===w?1:''}">${x[2]}</button>`).join('')};kv();
+$('km').onclick=e=>{const b=e.target.closest('button');if(b){km=b.dataset.k;kv()}};$('kn').onclick=()=>{ki=(ki+1)%KO.length;kv()};
+$('kq').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('kq').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('good')});$('kd').textContent=b.dataset.ok?'대박! ശരിയാണ്':'സാരമില്ല, ശരിയായത് താഴെ കാണാം'};
+const vo=()=>{try{const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));$('ks').hidden=!v&&!window.AuriAndroid;return v}catch(e){$('ks').hidden=!window.AuriAndroid}};vo();try{speechSynthesis.onvoiceschanged=vo}catch(e){}
+$('ks').onclick=()=>{if(window.AuriAndroid){AuriAndroid.speak(KO[ki][0],'ko-KR');return}try{const u=new SpeechSynthesisUtterance(KO[ki][0]);u.lang='ko-KR';u.voice=vo();u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
+// Dessert, sister, breathing, pets
+let ri=dn%REC.length;const rv=()=>{$('sw').textContent='ഇന്ന് '+REC[ri][0]+' ആയാലോ?';$('rec').innerHTML=REC.map((r,i)=>`<details ${i===ri?'open':''}><summary>${r[0]}</summary><p class="note" style="margin:0">${r[1]}</p><ol style="padding-left:1.3em;margin:8px 0 16px">${r[2].map(x=>`<li style="padding:5px 0">${x}</li>`).join('')}</ol></details>`).join('')};rv();$('swb').onclick=()=>{ri=(ri+1+Math.floor(Math.random()*(REC.length-1)))%REC.length;rv()};
+let sk=Object.keys(SIS)[0],si=0;const sv=()=>{$('sm').innerHTML=Object.keys(SIS).map(k=>`<button type="button" aria-pressed="${k===sk}">${k}</button>`).join('');$('st').textContent=SIS[sk][si%SIS[sk].length]};sv();
+$('sm').onclick=e=>{const b=e.target.closest('button');if(b){sk=b.textContent;si=0;sv();$('sm').querySelector('[aria-pressed=true]').focus()}};$('sn').onclick=()=>{si++;sv()};
+let bt=null;const bstop=s=>{clearTimeout(bt);bt=null;$('br').textContent=s;$('br').style.transform='';$('bb').textContent='തുടങ്ങാം'};
+$('bb').onclick=()=>{if(bt){bstop('തയ്യാറാണോ?');return}$('bb').textContent='നിർത്താം';let n=0;const st=()=>{if(n>=12){bstop('നന്നായി! ഇനി സംസാരിക്കാം');return}const p=n++%2;$('br').textContent=p?'പതുക്കെ വിടൂ':'ശ്വാസം എടുക്കൂ';$('br').style.transitionDuration=p?'6s':'4s';$('br').style.transform=`scale(${p?1:1.3})`;bt=setTimeout(st,p?6000:4000)};st()};
+const pv=()=>{const a=S.t.pets||[];$('pcare').innerHTML=CARE.map((c,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="pc-${i}" ${a.includes(i)?'checked':''}><span>${c}</span></label></div>`).join('');
+ const n=M.cl?dn-M.cl:null;$('cln').textContent=n==null?'ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.':n<=0?'ഇന്ന് വൃത്തിയാക്കി. മിടുക്കി!':`അവസാനം വൃത്തിയാക്കിയത് ${n} ദിവസം മുമ്പ്.`+(n>=7?' ഇന്ന് ഒന്ന് നോക്കാം.':'')};pv();
+$('pcare').onchange=()=>{S.t.pets=CARE.map((_,i)=>i).filter(i=>$('pc-'+i).checked);saveS();if(S.t.pets.length===CARE.length)toast('രണ്ടുപേരും ഹാപ്പി!')};$('clb').onclick=()=>{const w=M.cl;M.cl=dn;saveM();pv();toast('രേഖപ്പെടുത്തി',()=>{M.cl=w;saveM();pv()})};
+
+// Talk and game
+let who=Object.keys(LINES)[0],l=0;const line=()=>{$('who').innerHTML=Object.keys(LINES).map(k=>`<button type="button" aria-pressed="${k===who}">${k}</button>`).join('');$('line').textContent='“'+LINES[who][l%LINES[who].length]+'”'};line();
+$('who').onclick=e=>{const b=e.target.closest('button');if(b){who=b.textContent;l=0;line();$('who').querySelector('[aria-pressed=true]').focus()}};$('next').onclick=()=>{l++;line()};
+let g=dn%Q.length,seen=0;const ask=()=>{const q=Q[g];$('gn').textContent=`സന്ദർഭം ${seen%Q.length+1} / ${Q.length}. തെറ്റിയാലും കുഴപ്പമില്ല, ഇത് പരിശീലനമാണ്.`;$('gq').textContent=q[0];$('opts').innerHTML=q[1].map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');$('why').hidden=$('gx').hidden=true};ask();
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=Q[g],ok=+b.dataset.i===q[2];$('opts').querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(i===q[2])x.classList.add('good')});if(!ok)b.classList.add('try');$('why').textContent=(ok?'നല്ല തീരുമാനം! ':'സാരമില്ല, ഇതിലും നല്ല വഴിയുണ്ട്. ')+q[3];$('why').hidden=$('gx').hidden=false};
+$('gx').onclick=()=>{g=(g+1)%Q.length;seen++;ask();scrollTo(0,0)};
+
+// Stars: at most 40 a day; each source key pays once a day.
+S.g=S.g||{};S.s=S.s||0;M.star=M.star||0;M.hab=M.hab||[];M.bk=M.bk||[];M.cap=M.cap||[];M.won=M.won||[];M.best=M.best||{};M.unk=M.unk||[];
+M.prize=M.prize||'₹100 = 3\n₹30 = 10\n₹20 = 15\n₹15 = 17\n₹10 = 20\nഐസ്ക്രീം = 8\nസിനിമ നീ തിരഞ്ഞെടുക്കൂ = 8\nപുതിയ കളർ പേന = 6\nഇഷ്ട ഡെസേർട്ട് = 13';
+const starv=()=>document.querySelectorAll('[data-star]').forEach(e=>e.textContent=M.star);
+const star=(k,n=1)=>{if(S.g[k])return 0;const a=Math.min(n,40-S.s);S.g[k]=1;if(a>0){S.s+=a;M.star+=a;saveM()}saveS();starv();return Math.max(0,a)};
+D.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&b.getAttribute('aria-pressed')==='true')star('t-'+cur[0]+b.dataset.k)});
+$('chb').addEventListener('click',()=>{if(M.ch[day])star('ch',3)});
+// Generic multiple choice: [question, options, right index, why]
+const mix=q=>{const o=shuf(q[1].map((t,i)=>[t,i===q[2]]));return[q[0],o.map(x=>x[0]),o.findIndex(x=>x[1]),q[3]]};
+const run=(box,qs,id,again)=>{let i=0,s=0;const one=()=>{if(i>=qs.length){const a=star('q-'+id,Math.max(1,s));box.innerHTML=`<div class="big f">${s} / ${qs.length} ശരി! ${s>=qs.length*.8?'അടിപൊളി.':'നല്ല ശ്രമം.'}${a?' +'+a+' നക്ഷത്രം':''}</div><button class="btn" type="button">പുതിയ റൗണ്ട്</button>`;box.querySelector('button').onclick=again;return}
+ const q=qs[i];box.innerHTML=`<p class="note" style="margin:0">ചോദ്യം ${i+1} / ${qs.length}</p><div class="big f">${esc(q[0])}</div><div class="ops">${q[1].map(o=>`<button type="button">${esc(o)}</button>`).join('')}</div><div aria-live="polite"></div>`;
+ const bs=[...box.querySelectorAll('.ops button')];bs.forEach((b,j)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[q[2]].classList.add('good');if(j===q[2])s++;else b.classList.add('try');box.lastElementChild.innerHTML=`<p style="margin-bottom:12px">${j===q[2]?'ശരി! ':'സാരമില്ല. '}${esc(q[3]||'')}</p><button class="btn" type="button">അടുത്തത്</button>`;box.lastElementChild.querySelector('button').onclick=()=>{i++;one()}})};one()};
+// Ask: ranks the stored answers by shared word stems; nothing leaves the phone.
+const STOP=new Set(['എനത','ഏത','ആര','ആണ','എങങന','എപപള','എവട','പറ','ഒര','what','is','the','are','who','how','does','why','a','of','in','to','do','which','എനതകണട','ഏതലല','ആരലല','ഉണട','ചയയണ','ചയയ','ചയയ','വനനല','വനന','പററ','when','where','should','if','i','my','me','can','you','it','tell','about']);
+const stem=s=>fold(s).replace(/[ാ-ൌം’'"()–-]/g,'').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+const KX=K.items.map(x=>[stem(x[1]+' '+x[3]),stem(x[5]),stem(x[2])]);
+const hit=(l,w)=>l.some(t=>t===w)?1:l.some(t=>{const n=Math.min(t.length,w.length);return n>=3&&t.slice(0,Math.max(3,Math.ceil(n*.6)))===w.slice(0,Math.max(3,Math.ceil(n*.6)))})?.75:0;
+const qa=(x,o)=>`<details ${o?'open':''}><summary>${esc(x[1])}</summary><p style="padding:0 0 14px 18px">${esc(x[2])}</p></details>`;
+const CARE2=/മരിക്ക|ചാക|ചത്താൽ|ജീവിക്കേണ്ട|ജീവിക്കണ്ട|ആത്മഹത്യ|സ്വയം വേദനിപ്പ|suicid|kill myself|want to die|hurt myself|self.?harm/i;
+$('af').onsubmit=e=>{e.preventDefault();const t=$('aq').value.trim();if(!t)return;const A=$('aa');
+ if(CARE2.test(t)){A.innerHTML='<div class="box"><h3>നീ ഇത് എഴുതിയത് നന്നായി</h3><p>ഇത് ഒറ്റയ്ക്ക് സഹിക്കേണ്ട കാര്യമല്ല. ഇപ്പോൾ തന്നെ ഉമ്മയുടെയോ ഉപ്പയുടെയോ വിശ്വാസമുള്ള ഒരാളുടെയോ അടുത്ത് പോയി ഇരിക്കൂ, ഇത് കാണിച്ചാലും മതി. സംസാരിക്കാൻ: ചൈൽഡ് ലൈൻ <a href="tel:1098">1098</a>, ടെലി മാനസ് <a href="tel:14416">14416</a>. അപകടമുണ്ടെങ്കിൽ <a href="tel:112">112</a>.</p></div>';return}
+ const w=stem(t),r=w.length?KX.map((k,i)=>[w.reduce((a,x)=>a+Math.max(3*hit(k[0],x),2.5*hit(k[1],x),hit(k[2],x)),0)/w.length,i]).filter(x=>x[0]>=1.4).sort((a,b)=>b[0]-a[0]).slice(0,4):[];
+ if(r.length){A.innerHTML=r.map((x,i)=>qa(K.items[x[1]],i===0)).join('');star('ask',2);return}
+ A.innerHTML='<div class="box"><p style="margin-bottom:12px">ഇതിന്റെ ഉത്തരം എന്റെ കൈയിലില്ല. വീട്ടിലോ ടീച്ചറോടോ ചോദിക്കാം.</p><button class="ghost" type="button">വീട്ടിൽ കാണിക്കാൻ സൂക്ഷിക്കൂ</button></div>';A.querySelector('button').onclick=()=>{M.unk.unshift(t);M.unk=M.unk.slice(0,30);saveM();A.innerHTML='<p class="note">സൂക്ഷിച്ചു. ഉമ്മയ്ക്കും ഉപ്പയ്ക്കും അവരുടെ ഭാഗത്ത് കാണാം.</p>'}};
+let tpc='music';const tab=(el,o,c)=>{$(el).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===c}">${v}</button>`).join('')},onTab=(el,f)=>$(el).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);$(el).querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
+const tpv=()=>{tab('tp',TPC,tpc);$('tl').innerHTML='<button class="btn" type="button" id="tq" style="margin-bottom:10px">ഈ വിഷയത്തിൽ ക്വിസ്</button>'+K.items.filter(x=>x[0]===tpc).map(x=>qa(x)).join('');$('tq').onclick=()=>{qk=tpc;location.hash='quiz';qv()}};
+onTab('tp',v=>{tpc=v;tpv()});
+let les='stories';const rlv=()=>{tab('rs1',{...LT,joke:'തമാശ'},les);if(les==='joke'){let j=Math.floor(Math.random()*K.jokes.length);const f=()=>{$('rl').innerHTML=`<div class="big f">${esc(K.jokes[j%K.jokes.length]||'')}</div><button class="btn" type="button">വേറൊന്ന്</button>`;$('rl').querySelector('button').onclick=()=>{j++;f()}};f();return}
+ $('rl').innerHTML=(K.les[les]||[]).map((x,i)=>`<details data-l="${les+i}"><summary>${esc(x[0])}</summary><div style="padding:0 0 16px 18px"><p>${esc(x[1])}</p><p class="note" lang="en"><strong>${esc(x[2])}</strong><br>${esc(x[3])}</p></div></details>`).join('');$('rl').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open)star('l-'+d.dataset.l)})};onTab('rs1',v=>{les=v;rlv()});
+let qk='mix';const QS={mix:'എല്ലാം കലർത്തി',english:'ഇംഗ്ലീഷ്',science:'സയൻസ്',social:'സോഷ്യൽ',maths:'കണക്ക്'};
+const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),near=a=>{const o=new Set([a]);while(o.size<4){const x=a+rn(-12,12);if(x>=0)o.add(x)}return[...o]};
+const maths=()=>{const k=rn(0,4);let q,a,w='';if(k===0){const p=[10,20,25,50,75][rn(0,4)],n=rn(2,15)*20;q=`${n}-ന്റെ ${p}% എത്ര?`;a=n*p/100;w=`${n} × ${p} ÷ 100 = ${a}`}else if(k===1){const x=rn(2,12),m=rn(2,9),c=rn(1,20);q=`${m}x + ${c} = ${m*x+c} ആണെങ്കിൽ x എത്ര?`;a=x;w=`${m}x = ${m*x}`}else if(k===2){a=rn(11,25);q=`√${a*a} എത്ര?`;w=`${a} × ${a} = ${a*a}`}else if(k===3){const l=rn(5,20),b=rn(3,15);q=`നീളം ${l} cm, വീതി ${b} cm. ചതുരത്തിന്റെ വിസ്തീർണ്ണം (cm²)?`;a=l*b;w=`${l} × ${b} = ${a}`}else{const x=rn(12,40),y=rn(3,12);q=`${x} × ${y} എത്ര?`;a=x*y}
+ return[q,near(a).map(String),0,w]};
+const qv=()=>{tab('qs',TPC[qk]?{[qk]:TPC[qk],...QS}:QS,qk);const it=x=>[x[1],x[4],0,x[2]];const pool=qk==='maths'?Array.from({length:10},maths):qk==='mix'?K.items.map(it):K.pr[qk]||K.items.filter(x=>x[0]===qk).map(it);run($('qz'),shuf(pool).slice(0,10).map(mix),qk,qv)};onTab('qs',v=>{qk=v;qv()});
+// Brain games
+let bgm='mem',bti=0;const best=(k,v,low)=>{const o=M.best[k];if(o==null||(low?v<o:v>o)){M.best[k]=v;saveM()}return M.best[k]};
+const WORDS=[['FRIEND','കൂട്ടുകാരി'],['HAMSTER','ഹാംസ്റ്റർ'],['DESSERT','മധുരപലഹാരം'],['RAINBOW','മഴവില്ല്'],['JOURNEY','യാത്ര'],['COURAGE','ധൈര്യം'],['PAINTING','ചിത്രം'],['HONESTY','സത്യസന്ധത'],['UMBRELLA','കുട'],['WEATHER','കാലാവസ്ഥ'],['LANGUAGE','ഭാഷ'],['CONFIDENT','ആത്മവിശ്വാസമുള്ള'],['MEMORY','ഓർമ്മ'],['GARDEN','തോട്ടം'],['PLANET','ഗ്രഹം'],['BRAVE','ധൈര്യമുള്ള'],['PATIENCE','ക്ഷമ'],['BEAUTIFUL','മനോഹരമായ']];
+const bgv=()=>{clearInterval(bti);clearTimeout(bti);bti=0;tab('bt',{mem:'ഓർമ്മ ജോഡി',fast:'കണക്ക് വേഗം',num:'സംഖ്യാ ഓർമ്മ',word:'വാക്ക് കുരുക്ക്'},bgm);const B=$('bg');
+ if(bgm==='mem'){const c=shuf(shuf(Object.keys(HUE)).slice(0,8).flatMap(x=>[x,x]));let op=[],dn=new Set,mv=0,lk=0;const dr=()=>{B.querySelector('p').textContent=dn.size===16?`തീർന്നു! ${mv} നീക്കം. മികച്ചത് ${best('mem',mv,1)}.`:'നീക്കങ്ങൾ: '+mv;B.querySelectorAll('#mg button').forEach((b,i)=>{const o=dn.has(i)||op.includes(i);if(b.dataset.o!==String(o)){b.dataset.o=o;b.innerHTML=o?art(c[i]).replace('viewBox="0 0 160 100"','viewBox="30 0 100 100"'):'';b.setAttribute('aria-label',o?'തുറന്ന കാർഡ് '+(c.indexOf(c[i])+1):'കാർഡ് '+(i+1))}})};
+  B.innerHTML='<p></p><div id="mg">'+c.map(()=>'<button type="button"></button>').join('')+'</div><button class="ghost" id="ag" type="button">പുതിയ കളി</button>';$('ag').onclick=bgv;$('mg').onclick=e=>{const b=e.target.closest('button'),i=[...$('mg').children].indexOf(b);if(!b||lk||dn.has(i)||op.includes(i))return;op.push(i);if(op.length===2){mv++;if(c[op[0]]===c[op[1]]){op.forEach(x=>dn.add(x));op=[];if(dn.size===16)star('g-mem',4)}else{lk=1;setTimeout(()=>{op=[];lk=0;if(B.contains(b))dr()},800)}}dr()};dr()}
+ if(bgm==='fast'){B.innerHTML='<p>60 സെക്കൻഡിൽ എത്ര ശരിയാക്കും?</p><div class="big f">തയ്യാറാണോ?</div><button class="btn" type="button">തുടങ്ങാം</button>';B.querySelector('button').onclick=()=>{let end=Date.now()+6e4,s=0,a;const nx=()=>{const m=rn(0,2),x=rn(3,m===0?12:60),y=rn(3,m===0?9:40);const t=m===0?`${x} × ${y}`:m===1?`${x} + ${y}`:`${x+y} − ${y}`;a=m===0?x*y:m===1?x+y:x;$('fq').textContent=t;$('fo').innerHTML=shuf(near(a)).map(o=>`<button type="button">${o}</button>`).join('')};B.innerHTML='<p id="ft"></p><div class="big num" id="fq"></div><div class="ops" id="fo" style="grid-template-columns:1fr 1fr"></div>';$('fo').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(+b.textContent===a){s++;nx()}else{b.disabled=true;b.style.opacity=.4;end-=2000}};nx();const tk=()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(bti);star('g-fast',Math.min(5,1+Math.floor(s/4)));B.innerHTML=`<div class="big f">${s} ശരി! മികച്ചത് ${best('fast',s)}.</div><button class="btn" type="button">വീണ്ടും</button>`;B.querySelector('button').onclick=bgv;return}$('ft').textContent=`${l} സെക്കൻഡ് ബാക്കി, ${s} ശരി`};tk();bti=setInterval(tk,250)}}
+ if(bgm==='num'){let n=4;const go2=()=>{const x=Array.from({length:n},(_,i)=>i?rn(0,9):rn(1,9)).join('');B.innerHTML=`<p>${n} അക്കം. ഓർത്തുവെക്കൂ!</p><div class="big num">${x}</div>`;bti=setTimeout(()=>{B.innerHTML='<p>എന്തായിരുന്നു സംഖ്യ?</p><form class="r"><input class="field" id="ni" inputmode="numeric" autocomplete="off" aria-label="സംഖ്യ"><button class="btn">നോക്കാം</button></form>';$('ni').focus();B.querySelector('form').onsubmit=e=>{e.preventDefault();if($('ni').value.trim()===x){n++;star('g-num'+n);go2()}else{B.innerHTML=`<div class="big f">അത് ${x} ആയിരുന്നു. ${n-1} അക്കം വരെ ഓർത്തു! മികച്ചത് ${best('num',n-1)}.</div><button class="btn" type="button">വീണ്ടും</button>`;B.querySelector('button').onclick=bgv}}},900+n*550)};B.innerHTML='<p>സംഖ്യ കുറച്ചുനേരം കാണിക്കും. പിന്നെ ഓർത്തെഴുതണം.</p><button class="btn" type="button" style="margin-top:12px">തുടങ്ങാം</button>';B.querySelector('button').onclick=go2}
+ if(bgm==='word'){const w=WORDS[rn(0,WORDS.length-1)];let s;do s=shuf([...w[0]]).join('');while(s===w[0]);B.innerHTML=`<p>അർത്ഥം: <strong>${w[1]}</strong></p><div class="big num" lang="en">${s}</div><form class="r"><input class="field" id="wi2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="ശരിയായ വാക്ക്"><button class="btn">നോക്കാം</button></form><p id="wm" aria-live="polite"></p><button class="ghost" id="wn" type="button" style="margin-top:10px">വേറെ വാക്ക്</button>`;$('wn').onclick=bgv;B.querySelector('form').onsubmit=e=>{e.preventDefault();if($('wi2').value.trim().toUpperCase()===w[0]){$('wm').textContent='ശരിയാണ്! '+w[0];star('w-'+w[0]);$('wn').textContent='അടുത്ത വാക്ക്'}else $('wm').textContent='ഒന്നുകൂടി നോക്കൂ. ആദ്യ അക്ഷരം '+w[0][0]}}};onTab('bt',v=>{bgm=v;bgv()});
+// Prize wheel: 50 stars a turn, three turns a week; prizes are set in the parents' part.
+const mon=()=>dn-(d.getDay()+6)%7,pz=()=>M.prize.split('\n').map(x=>{const m=x.match(/^(.*?)(?:=\s*(\d+))?\s*$/);return[m[1].trim(),m[2]==null?10:+m[2]]}).filter(x=>x[0]&&x[1]>0).slice(0,12);
+let turn=0,busy=0;const wv=()=>{const p=pz(),n=p.length,C=['#ff9fc0','#ffe07a','#a6efd3','#9ed6ff'];if(M.wk!==mon()){M.wk=mon();M.wu=0}
+ $('wh').innerHTML='<circle cx="160" cy="160" r="157" fill="#cf2458"/>'+p.map((x,i)=>{const a=i/n*6.28319-1.5708,b=(i+1)/n*6.28319-1.5708,c=(a+b)/2,f=v=>(160+148*v).toFixed(1);return(n===1?'<circle cx="160" cy="160" r="148" fill="#ffe07a"/>':`<path d="M160 160L${f(Math.cos(a))} ${f(Math.sin(a))}A148 148 0 ${n<2?1:0} 1 ${f(Math.cos(b))} ${f(Math.sin(b))}Z" fill="${n%4===1&&i===n-1?'#ffc99a':C[i%4]}" stroke="#fff" stroke-width="3"/>`)+`<text transform="rotate(${c*57.2958} 160 160)" x="298" y="165" text-anchor="end" font-size="14" font-weight="600" fill="#42172c">${esc(x[0].length>13?x[0].slice(0,12)+'…':x[0])}</text>`}).join('')+'<circle cx="160" cy="160" r="22" fill="#fff"/><use href="#star" x="145" y="145" width="30" height="30"/>';
+ const l=3-(M.wu||0);$('wi').innerHTML=`എന്റെ നക്ഷത്രം: <strong data-star>${M.star}</strong>. ഈ ആഴ്ച ബാക്കി ${l} തവണ.`;$('wb').textContent=l<=0?'ഇനി അടുത്ത ആഴ്ച':M.star<50?`ഇനി ${50-M.star} നക്ഷത്രം കൂടി`:'കറക്കൂ, 50 നക്ഷത്രം';$('wb').disabled=busy||l<=0||M.star<50||!n;$('wb').style.opacity=$('wb').disabled?.5:1;
+ $('wl').innerHTML=M.won.slice(0,12).map(x=>`<div class="it"><div>${esc(x.s)}<small>${x.w}</small></div><span class="note" style="margin:0">${x.d?'കിട്ടി':'കിട്ടാനുണ്ട്'}</span></div>`).join('')||'<p class="note">ആദ്യത്തെ സമ്മാനം കാത്തിരിക്കുന്നു.</p>'};
+$('wb').onclick=()=>{const p=pz(),n=p.length,t=p.reduce((a,x)=>a+x[1],0);let r=Math.random()*t,i=0;while(i<n-1&&(r-=p[i][1])>=0)i++;M.star-=50;M.wu=(M.wu||0)+1;M.won.unshift({s:p[i][0],w:d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear(),d:0});saveM();starv();busy=1;$('wb').disabled=true;$('wr').hidden=true;turn=Math.ceil(turn/360)*360+1800+360-(i+.5)/n*360;$('wh').style.transform=`rotate(${turn}deg)`;setTimeout(()=>{busy=0;$('wr').textContent='നിനക്ക് കിട്ടിയത്: '+p[i][0]+'! ഉമ്മയെയോ ഉപ്പയെയോ കാണിക്കൂ.';$('wr').hidden=false;wv()},calm?100:4400)};
+// Habits and books
+const HS=['5 നേരം നിസ്കാരം','ഖുർആൻ ഓതൽ','10 മിനിറ്റ് വായന','വര പരിശീലനം','വെള്ളം കുടിക്കൽ','നേരത്തെ ഉറക്കം'];
+const run2=h=>{let n=h.l[dn]?1:0;for(let i=dn-1;h.l[i];i--)n++;return n};
+const hv=()=>{$('hs').innerHTML=HS.filter(x=>!M.hab.some(h=>h.s===x)).map(x=>`<button type="button">+ ${x}</button>`).join('');$('hl').innerHTML=M.hab.map((h,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="hb-${i}" data-h="${i}" ${h.l[dn]?'checked':''}><span>${esc(h.s)}<small>${run2(h)?run2(h)+' ദിവസം തുടർച്ചയായി':'ഇന്ന് തുടങ്ങാം'}</small></span></label><button class="del" type="button" data-l="hab" data-i="${i}">മായ്ക്കുക</button></div>`).join('')||'<p class="note">മുകളിൽ നിന്ന് ഒന്ന് തൊട്ട് തുടങ്ങൂ. ഒന്നോ രണ്ടോ മതി.</p>';
+ $('bl').innerHTML=M.bk.map((b,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="bk-${i}" data-b="${i}" ${b.d?'checked':''}><span>${esc(b.s)}<small>${b.d?'വായിച്ചു തീർത്തു':'വായിക്കുന്നു'}</small></span></label><button class="del" type="button" data-l="bk" data-i="${i}">മായ്ക്കുക</button></div>`).join('')};
+$('hs').onclick=e=>{const b=e.target.closest('button');if(b){M.hab.push({s:b.textContent.slice(2),l:{}});saveM();hv()}};
+$('hf').onsubmit=e=>{e.preventDefault();const s=$('hab').value.trim();if(s){M.hab.push({s,l:{}});$('hab').value='';saveM();hv()}};$('bf').onsubmit=e=>{e.preventDefault();const s=$('bk').value.trim();if(s){M.bk.unshift({s,d:0});$('bk').value='';saveM();hv()}};
+$('hl').onchange=e=>{const h=M.hab[e.target.dataset.h];if(!h)return;if(e.target.checked){h.l[dn]=1;star('h-'+h.s,2)}else delete h.l[dn];saveM();hv();$(e.target.id).focus()};$('bl').onchange=e=>{const b=M.bk[e.target.dataset.b];if(b){b.d=e.target.checked?1:0;if(b.d)star('b-'+b.s,5);saveM();hv()}};
+// Birthday, special days, letters
+const DAYS={'1-1':'പുതുവർഷം','1-26':'റിപ്പബ്ലിക് ദിനം','2-21':'മാതൃഭാഷാ ദിനം','2-28':'ദേശീയ ശാസ്ത്ര ദിനം','3-8':'വനിതാ ദിനം','3-22':'ലോക ജലദിനം','4-22':'ഭൗമദിനം','4-23':'ലോക പുസ്തക ദിനം','6-5':'ലോക പരിസ്ഥിതി ദിനം','6-13':'BTS അരങ്ങേറ്റ ദിനം','6-19':'വായനാദിനം','8-15':'സ്വാതന്ത്ര്യദിനം','9-5':'അധ്യാപക ദിനം','10-2':'ഗാന്ധിജയന്തി','10-9':'ഹംഗൂൾ ദിനം','11-1':'കേരളപ്പിറവി','11-14':'ശിശുദിനം'};
+const bleft=()=>{if(!M.bd)return null;const[,m,q]=M.bd.split('-').map(Number),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());let n=new Date(t.getFullYear(),m-1,q);if(n<t)n=new Date(t.getFullYear()+1,m-1,q);return Math.round((n-t)/864e5)};
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),dmy=s=>s.split('-').reverse().map(Number).join('/');
+const bdv=()=>{const b=bleft();$('bd').textContent=b==null?'പിറന്നാൾ തീയതി രക്ഷിതാക്കളുടെ ഭാഗത്ത് ചേർത്താൽ ഇവിടെ ദിവസങ്ങൾ എണ്ണാം.':b===0?'പിറന്നാൾ ആശംസകൾ'+(M.nick?', '+M.nick:'')+'!':`എന്റെ പിറന്നാളിന് ഇനി ${b} ദിവസം`;$('lt').hidden=!M.let;$('lt').innerHTML='<h3>വീട്ടിൽ നിന്നൊരു കത്ത്</h3><p style="white-space:pre-wrap">'+(b===0?esc(M.let):'ഇത് പിറന്നാൾ ദിവസം തുറക്കും.')+'</p>';
+ $('cl2').innerHTML=M.cap.map((c,i)=>`<div class="it"><div><small>${dmy(c.d)}</small><span style="white-space:pre-wrap">${c.d<=iso(d)?esc(c.s):'പൂട്ടിയിരിക്കുന്നു'}</span></div><button class="del" type="button" data-l="cap" data-i="${i}">മായ്ക്കുക</button></div>`).join('')};
+$('cf').onsubmit=e=>{e.preventDefault();const s=$('cap').value.trim(),x=$('cd').value;if(!s||x<=iso(d)){$('cm').textContent=s?'നാളെ മുതലുള്ള ഒരു ദിവസം തിരഞ്ഞെടുക്കൂ.':'ആദ്യം കത്ത് എഴുതൂ.';return}M.cap.push({s,d:x});$('cap').value='';$('cm').textContent=dmy(x)+' വരെ പൂട്ടിവെച്ചു.';saveM();bdv()};
+document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('.del')){hv();bdv()}});$('undo').addEventListener('click',()=>{hv();bdv()});
+// Parents' part, opened by the same PIN that opens the locked diary.
+const goodPin=v=>/^\d{4,8}$/.test(v);
+const migrated=M.pin&&!M.key&&SB?newKeys(M.pin).then(dlv,()=>{}):Promise.resolve();
+const pav=async(k,SH=[])=>{const A=$('pa');if(!k){await migrated;if(!SB){A.innerHTML='<p>ഈ ബ്രൗസറിൽ PIN പൂട്ട് പ്രവർത്തിക്കില്ല. Chrome പുതുക്കി നോക്കുക.</p>';return}const nw=!M.key;A.innerHTML=`<p>${nw?'രക്ഷിതാവ് ആദ്യം 4 മുതൽ 8 വരെ അക്കമുള്ള PIN ഉണ്ടാക്കുക. 6 അക്കമോ കൂടുതലോ ആണ് നല്ലത്.':'രക്ഷിതാവിന്റെ PIN നൽകുക.'}</p><form class="r"><input class="field" id="ppn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><button class="btn">${nw?'ഉണ്ടാക്കൂ':'തുറക്കൂ'}</button></form><p class="note" id="pm" role="status">${nw?'PIN എഴുതി സൂക്ഷിക്കുക. മറന്നാൽ പൂട്ടിയ ഡയറി തിരിച്ചെടുക്കാൻ ആർക്കും കഴിയില്ല.':'സമ്മാനങ്ങളും പിറന്നാളും PIN-ഉം ഇവിടെ മാറ്റാം.'}</p>`;
+ A.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=$('ppn').value;if(!goodPin(v)){$('pm').textContent='4 മുതൽ 8 വരെ അക്കം വേണം.';return}if(wait()>0){$('pm').textContent=`${wait()} സെക്കൻഡ് കഴിഞ്ഞ് ശ്രമിക്കൂ.`;return}$('pm').textContent='ഒരു നിമിഷം…';const q=M.key?await unwrap(M.key.p,v):await newKeys(v);if(!q){wrong();$('pm').textContent='PIN തെറ്റാണ്.';return}right();await grant(q);const L=[];for(const o of M.dia)if(o.sh)L.push([o.w,!o.lk?o.s:o.lk.k?await unseal(o.lk,q):'അവൾ സ്വന്തം PIN കൊണ്ട് ഡയറി ഒരിക്കൽ തുറന്നാൽ ഇത് ഇവിടെ കാണാം.']);if(!$('v-parent').hidden&&!document.hidden)pav(q,L)};return}
+ A.innerHTML=`${SH.length?`<div class="box" style="margin-top:0"><h2>അവൾ നിങ്ങളെ കാണിക്കാൻ വെച്ചത്</h2>${SH.map(x=>`<div class="it"><div><small>${esc(x[0])}</small><span style="white-space:pre-wrap">${esc(x[1])}</span></div></div>`).join('')}<p class="note">പറയാൻ മടിച്ച കാര്യമാകാം. ആദ്യം നന്ദി പറഞ്ഞ്, ശാന്തമായി കേൾക്കുക.</p></div>`:''}<h2>കൊടുക്കാനുള്ള സമ്മാനങ്ങൾ</h2><div id="pw">${M.won.map((x,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="pw-${i}" data-w="${i}" ${x.d?'checked':''}><span>${esc(x.s)}<small>${x.w}</small></span></label></div>`).join('')||'<p class="note">ഇപ്പോൾ ഒന്നുമില്ല.</p>'}</div>
+ <h2 style="margin-top:28px"><label for="pp">ചക്രത്തിലെ സമ്മാനങ്ങൾ</label></h2><p class="note" style="margin:0 0 8px">ഒരു വരിയിൽ ഒന്ന്. "=" കഴിഞ്ഞുള്ള സംഖ്യ കൂടിയാൽ കിട്ടാനുള്ള സാധ്യത കൂടും.</p><textarea class="field" id="pp" style="min-height:250px">${esc(M.prize)}</textarea>
+ <h2 style="margin-top:28px"><label for="pb">പിറന്നാൾ</label></h2><input class="field" type="date" id="pb" value="${esc(M.bd||'')}"><h2 style="margin-top:28px"><label for="pl">പിറന്നാൾ ദിവസം തുറക്കുന്ന കത്ത്</label></h2><textarea class="field" id="pl">${esc(M.let||'')}</textarea><h2 style="margin-top:28px"><label for="pn">ഹോമിൽ കാണേണ്ട സ്നേഹക്കുറിപ്പ്</label></h2><input class="field" id="pn" maxlength="140" value="${esc(M.note||'')}">
+ <h2 style="margin-top:28px">അവൾ വീട്ടിൽ ചോദിക്കാൻ വെച്ചവ</h2><ul class="list">${M.unk.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>ഒന്നുമില്ല</li>'}</ul>
+ <h2 style="margin-top:28px">ഡയറിയുടെ പൂട്ട്</h2><p class="note" style="margin:0">പൂട്ടിയ ഡയറി വായിക്കാൻ: കൂടുതൽ → ഡയറിയും ലിസ്റ്റും → പൂട്ട് തുറക്കാം.</p>
+ <p class="note" id="cps" role="status">${M.ck||M.key.c?'അവൾ സ്വന്തം PIN വെച്ചിട്ടുണ്ട്. അത് എന്താണെന്ന് ഇവിടെ കാണില്ല.'+(M.dia.some(o=>o.lk&&!o.lk.k)?' നിങ്ങളുടെ PIN ഉണ്ടാക്കുന്നതിന് മുമ്പ് പൂട്ടിയവ, അവൾ ഡയറി ഒരിക്കൽ തുറന്നാലേ നിങ്ങൾക്ക് തുറക്കാനാകൂ.':''):'അവൾ സ്വന്തം PIN വെച്ചിട്ടില്ല. ഡയറിയുടെ താഴെ അവൾക്കുതന്നെ വെക്കാം.'}</p><button class="ghost" id="cpx" type="button" style="margin-top:8px" ${M.ck||M.key.c?'':'hidden'}>അവൾ PIN മറന്നു, പുതിയത് വെക്കാൻ അനുവദിക്കുക</button>
+ <h3 style="margin-top:22px"><label for="np">രക്ഷിതാവിന്റെ PIN മാറ്റുക</label></h3><form class="r" id="npf"><input class="field" id="np" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn">മാറ്റൂ</button></form><p class="note" id="nps" role="status" style="margin:0">മറന്നാൽ പൂട്ടിയ ഡയറി തിരിച്ചെടുക്കാനാവില്ല.</p>
+ <h2 style="margin-top:28px">ബാക്കപ്പ്</h2><p class="note" style="margin:0 0 10px">ഡയറി, നക്ഷത്രം, ലിസ്റ്റുകൾ എന്നിവ കോപ്പി ചെയ്ത് നിങ്ങൾക്ക് മാത്രമുള്ള ഒരിടത്ത് സൂക്ഷിക്കുക. പൂട്ടിയ ഡയറി പൂട്ടിത്തന്നെ ഇരിക്കും, പൂട്ടാത്തത് വായിക്കാനാകും. ഫോട്ടോയും വരകളും ഇതിൽ വരില്ല.</p><button class="btn" id="bcp" type="button">ബാക്കപ്പ് കോപ്പി ചെയ്യൂ</button><textarea class="field" id="brs" style="margin-top:12px" aria-label="പഴയ ബാക്കപ്പ്" placeholder="പഴയ ബാക്കപ്പ് ഇവിടെ പേസ്റ്റ് ചെയ്യുക"></textarea><button class="ghost" id="brb" type="button" style="margin-top:8px">തിരികെ കൊണ്ടുവരൂ</button><p class="note" id="bm" role="status"></p>`;
+ $('pw').onchange=e=>{const x=M.won[e.target.dataset.w];if(x){x.d=e.target.checked?1:0;saveM()}};[['pp','prize'],['pb','bd'],['pl','let'],['pn','note']].forEach(([i,k])=>$(i).oninput=()=>{M[k]=$(i).value;saveM()});
+ $('cpx').onclick=()=>{const lost=M.dia.filter(o=>o.lk&&!o.lk.k).length;if(lost&&$('cpx').dataset.y!=='1'){$('cpx').dataset.y='1';$('cps').textContent=`അവളുടെ PIN കൊണ്ട് മാത്രം തുറക്കാവുന്ന ${lost} കുറിപ്പ് എന്നെന്നേക്കുമായി നഷ്ടപ്പെടും. ഉറപ്പാണെങ്കിൽ വീണ്ടും തൊടുക.`;return}delete M.key.c;delete M.ck;M.dia=M.dia.filter(o=>!o.lk||o.lk.k);M.dia.forEach(o=>{if(o.lk)delete o.lk.q});saveM();dlv();$('cps').textContent='ശരി. ഇനി അവൾക്ക് പുതിയ PIN വെക്കാം. അതിനു ശേഷം നിങ്ങൾ ഈ ഭാഗം ഒരിക്കൽ തുറന്നാൽ പഴയ ഡയറികളും അവൾക്ക് കാണാം.';$('cpx').hidden=true};
+ $('npf').onsubmit=async e=>{e.preventDefault();const v=$('np').value;if(!goodPin(v)){$('nps').textContent='4 മുതൽ 8 വരെ അക്കം വേണം.';return}M.key.p=await wrap(k,v);saveM();if($('nps')){$('np').value='';$('nps').textContent='PIN മാറ്റി.'}};
+ $('bcp').onclick=async()=>{const t='AURI1:'+JSON.stringify(M);try{if(APP)APP.copy(t);else await navigator.clipboard.writeText(t);$('bm').textContent='കോപ്പി ചെയ്തു. ഇനി ഒരു നോട്ടിലോ മെയിലിലോ പേസ്റ്റ് ചെയ്യുക.'}catch(e){$('brs').value=t;$('brs').select();$('bm').textContent='മുകളിലെ എഴുത്ത് മുഴുവൻ കോപ്പി ചെയ്തെടുക്കുക.'}};
+ $('brb').onclick=()=>{let o=null;try{const t=$('brs').value.trim();if(t.startsWith('AURI1:'))o=JSON.parse(t.slice(6))}catch(e){}if(!o||!['own','dia','ser','hab','bk','cap','won'].every(x=>Array.isArray(o[x]))){$('bm').textContent='ഇത് Auri ബാക്കപ്പ് അല്ല, അല്ലെങ്കിൽ മുഴുവനില്ല.';return}
+  if($('brb').dataset.y!=='1'){$('brb').dataset.y='1';$('brb').textContent='ഉറപ്പാണോ? ഇപ്പോഴുള്ളത് മാറും';return}for(const x in M)delete M[x];Object.assign(M,{ch:{},mood:{},st:{},time:{},pet:['',''],best:{},th:'pink'},o,{pic:''});saveM();location.reload()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){shut();if(!$('v-parent').hidden)pav()}});
+// Homework, exams and the class timetable
+M.tk=M.tk||[];M.tt=M.tt||{};const WD=['ഞായർ','തിങ്കൾ','ചൊവ്വ','ബുധൻ','വ്യാഴം','വെള്ളി','ശനി'];let wd=(d.getDay()+1)%7;
+const left=s=>{const[y,m,q]=s.split('-').map(Number);return Math.round((Date.UTC(y,m-1,q)-dn*864e5)/864e5)},ltx=n=>n<0?`${-n} ദിവസം വൈകി`:n===0?'ഇന്ന്':n===1?'നാളെ':`ഇനി ${n} ദിവസം`;
+const plv=()=>{M.tk.sort((a,b)=>a.d-b.d||(a.w||'9')<(b.w||'9')?-1:1);$('tls').innerHTML=M.tk.map((t,i)=>`<div class="it"><label><input class="tick" type="checkbox" id="tk-${i}" data-t="${i}" ${t.d?'checked':''}><span>${esc(t.s)}<small>${t.d?'തീർന്നു':t.w?ltx(left(t.w)):'തീയതി ഇല്ല'}</small></span></label><button class="del" type="button" data-l="tk" data-i="${i}">മായ്ക്കുക</button></div>`).join('')||'<p class="note">ഒന്നും ബാക്കിയില്ല. അടിപൊളി!</p>';
+ $('ttd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-v="${i}" aria-pressed="${i===wd}">${WD[i]}</button>`).join('');if(document.activeElement!==$('ttx'))$('ttx').value=M.tt[wd]||'';tmv()};
+const tmv=()=>{const n=(d.getDay()+1)%7;$('tmr').innerHTML=`<h3>നാളെ, ${WD[n]}</h3><p style="white-space:pre-wrap">${esc(M.tt[n]||'വിഷയങ്ങൾ ചേർത്തിട്ടില്ല.')}</p>`};
+$('tf').onsubmit=e=>{e.preventDefault();const s=$('tk1').value.trim();if(!s)return;M.tk.push({s,w:$('tkd').value,d:0});$('tk1').value=$('tkd').value='';saveM();plv()};
+$('tls').onchange=e=>{const t=M.tk[e.target.dataset.t];if(t){t.d=e.target.checked?1:0;if(t.d)star('k-'+t.s,2);saveM();plv()}};onTab('ttd',v=>{wd=+v;plv()});$('ttx').oninput=()=>{M.tt[wd]=$('ttx').value;saveM();tmv()};
+document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('.del'))plv()});$('undo').addEventListener('click',plv);
+const xhome=()=>{const b=bleft(),t=DAYS[(d.getMonth()+1)+'-'+d.getDate()],a=[];if(b===0)a.push('ഇന്ന് നിന്റെ പിറന്നാൾ!');else if(b!=null&&b<=30)a.push(`പിറന്നാളിന് ഇനി ${b} ദിവസം`);if(t)a.push('ഇന്ന് '+t);const du=(M.tk||[]).filter(x=>!x.d&&x.w&&left(x.w)<=1);du.slice(0,3).forEach(x=>a.push(x.s+': '+ltx(left(x.w))));if(M.note)a.push('വീട്ടിൽ നിന്ന്: '+M.note);$('xn').hidden=!a.length;$('xn').innerHTML=a.map(esc).join('<br>');starv()};
+
+// Drawing models
+let ref=null,rs=0,over=false,ru='';const rsvg=(r,n)=>`<svg viewBox="0 0 240 320" fill="none" stroke="#42172c" color="#42172c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${r[2].slice(0,n+1).map((s,i)=>i===n&&n<r[2].length-1?`<g stroke="#e0336a" color="#e0336a">${s[1]}</g>`:s[1]).join('')}</svg>`;
+$('pr1').textContent=PROM[dn%PROM.length];$('rpick').innerHTML=REF.map((r,i)=>`<button type="button" data-r="${i}">${rsvg(r,r[2].length-1)}${r[0]}<br>${r[1]}</button>`).join('');
+$('cv').insertAdjacentHTML('beforebegin','<div class="cw"></div>');const cw=document.querySelector('.cw');cw.append($('cv'));cw.insertAdjacentHTML('beforeend','<div id="ov" hidden></div>');
+const rv2=()=>{const on=!!(ref||ru);$('rf').hidden=!on;$('rpick').hidden=on;$('rm0').setAttribute('aria-pressed',!over);$('rm1').setAttribute('aria-pressed',over);const h=ref?rsvg(ref,rs):'';const put=e=>{if(ref)e.innerHTML=h;else if(ru){const im=new Image;im.alt='മാതൃക';im.src=ru;e.replaceChildren(im)}else e.innerHTML=''};
+ $('rbox').hidden=over;$('ov').hidden=!on||!over;put(over?$('ov'):$('rbox'));$('rst').hidden=!ref;if(ref){$('rt').textContent=`${rs+1}. ${ref[2][rs][0]}`;$('rp').disabled=rs===0;$('rp').style.opacity=rs?1:.4;$('rn').disabled=rs===ref[2].length-1;$('rn').style.opacity=$('rn').disabled?.4:1}};
+$('rpick').onclick=e=>{const b=e.target.closest('button');if(b){ref=REF[b.dataset.r];rs=0;rv2();$('rf').scrollIntoView({block:'start',behavior:calm?'instant':'smooth'})}};
+$('rn').onclick=()=>{rs=Math.min(ref[2].length-1,rs+1);rv2()};$('rp').onclick=()=>{rs=Math.max(0,rs-1);rv2()};$('rm0').onclick=()=>{over=false;rv2()};$('rm1').onclick=()=>{over=true;rv2()};$('rx').onclick=()=>{if(ru)URL.revokeObjectURL(ru);ref=null;ru='';rv2()};
+$('rfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(ru)URL.revokeObjectURL(ru);ref=null;ru=URL.createObjectURL(f);rv2()};rv2();$('sv').addEventListener('click',()=>{if(used)star('draw',5)});
+const XV={ask:tpv,read:rlv,quiz:qv,brain:bgv,wheel:wv,habit:hv,bday:bdv,parent:()=>pav(),plan:plv,mine:lists,home:xhome};
+
+// Views
+const V=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));let last='home';
+const parent=h=>last==='day'&&DAY.some(x=>x[0]===h)?'day':FAV.includes(h)?'fav':MORE.includes(h)?'more':'home';
+const route=()=>{const h=location.hash.slice(1),pl=h.startsWith('p-')&&P.some(p=>'p-'+p[0]===h),gd=G.find(x=>x[0]===h),v=pl?'place':gd?'guide':V.includes(h)&&h!=='place'&&h!=='guide'?h:'home';
+ if(['home','day','fav','more','studio'].includes(v))last=v;
+ V.forEach(x=>$('v-'+x).hidden=x!==v);const nv=pl||gd||SUB[v]?parent(h):v;
+ document.querySelectorAll('nav a').forEach(a=>{a.hash==='#'+nv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const t=$('v-'+v).querySelector('[data-back] h1');if(t)t.textContent=nameOf(h);
+ if(pl)open(h.slice(2));if(gd)$('gbody').innerHTML=groups(gd[3]);if(v==='home'||v==='day')dayv();shut();$('pa').innerHTML='';XV[v]?.();if(v!=='brain'){clearInterval(bti);clearTimeout(bti);$('bg').innerHTML=''}if(v!=='sister'&&bt)bstop('തയ്യാറാണോ?');scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+window.auriBack=()=>{const h=location.hash.slice(1);if(!h||h==='home')return false;location.hash=['day','studio','fav','more'].includes(h)?'home':parent(h);return true};
+// Keep unsent text when a new version loads.
+const F=['q','own','dia','ser','aq','hab','bk','cap','cd','tk1','tkd'],hot=window.claude?.hot;hot?.snapshot?.(()=>Object.fromEntries(F.map(i=>[i,$(i).value])));
+const back=x=>{F.forEach(i=>{if(x?.[i]&&!$(i).value)$(i).value=x[i]});find()};hot?.ready?hot.ready(back):back(hot?.data??{});
+}
+</script></body></html>
